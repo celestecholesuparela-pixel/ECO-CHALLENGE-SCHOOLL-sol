@@ -1,0 +1,2919 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoChallenge School — Sistema de Reciclaje y Competencia Escolar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      
+      /* PALETA SUAVIZADA (saturación reducida) */
+      /* 1. Coral / Salmón */
+      --c-coral: #e28284;
+      --c-coral-light: #fbf2f2;
+      --c-coral-dark: #894647;
+      
+      /* 2. Melocotón / Peach */
+      --c-peach: #e2a485;
+      --c-peach-light: #fbf4f2;
+      --c-peach-dark: #895d47;
+      
+      /* 3. Amarillo Cálido / Gold */
+      --c-yellow: #d5b64e;
+      --c-yellow-light: #f8f5eb;
+      --c-yellow-dark: #846e25;
+      
+      /* 4. Verde Lima / Manzana */
+      --c-green: #9fc55d;
+      --c-green-light: #f3f7ed;
+      --c-green-dark: #5e792f;
+      
+      /* 5. Turquesa / Cian */
+      --c-cyan: #269fa2;
+      --c-cyan-light: #e6f2f2;
+      --c-cyan-dark: #0f6366;
+
+      /* Tokens Globales */
+      --bg-body: linear-gradient(135deg, #fff3ec 0%, #fdf7ff 45%, #eaf6ff 100%);
+      --bg-header: rgba(255, 255, 255, 0.90);
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --card-border: rgba(226, 232, 240, 0.85);
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --mint: var(--c-green-light);
+      --green-500: var(--c-green-dark);
+      --blue-100: var(--c-cyan-light);
+      --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 10px 25px -3px rgba(0, 195, 200, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 20px 35px -5px rgba(0, 0, 0, 0.10);
+      
+      --danger: var(--c-coral-dark);
+      --danger-bg: var(--c-coral-light);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+    }
+
+    [data-theme="dark"] {
+      --bg-body: linear-gradient(135deg, #14100c 0%, #10141a 50%, #0c1412 100%);
+      --bg-header: rgba(20, 16, 24, 0.92);
+      --card-bg: rgba(28, 24, 34, 0.96);
+      --card-border: rgba(255, 205, 36, 0.18);
+      --text-main: #f1f5f9;
+      --text-muted: #b8b0c0;
+      --shadow-md: 0 10px 25px -3px rgba(255, 205, 36, 0.18);
+      
+      --c-coral-light: #240e0f;
+      --c-peach-light: #24160f;
+      --c-yellow-light: #241d05;
+      --c-green-light: #172009;
+      --c-cyan-light: #001b1c;
+      
+      --mint: var(--c-green-light);
+      --blue-100: var(--c-cyan-light);
+      --danger-bg: #240e0f;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-family);
+      background: transparent;
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      transition: color 0.3s ease;
+      overflow-x: hidden;
+    }
+    html { background: var(--bg-body); }
+
+    /* Fondo fluido tipo "agua cayendo": capas de corrientes verticales suaves
+       en bucle infinito, con destellos de gotas que caen sobre un lienzo de
+       color en degradado. */
+    .app-bg-swirl {
+      position: fixed;
+      inset: -15% -15%;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        /* estelas de gotas/corrientes de agua */
+        repeating-linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.32) 0px,
+          rgba(255, 255, 255, 0.32) 2px,
+          transparent 2px,
+          transparent 46px
+        ),
+        repeating-linear-gradient(
+          178deg,
+          rgba(255, 255, 255, 0.18) 0px,
+          rgba(255, 255, 255, 0.18) 1px,
+          transparent 1px,
+          transparent 30px
+        ),
+        /* lienzo de color fluido en degradado vertical */
+        linear-gradient(
+          180deg,
+          var(--c-cyan-light) 0%,
+          var(--c-cyan) 22%,
+          var(--c-green-light) 45%,
+          var(--c-green) 68%,
+          var(--c-cyan) 88%,
+          var(--c-cyan-light) 100%
+        );
+      background-size: 100% 46px, 100% 30px, 100% 640px;
+      background-repeat: repeat, repeat, repeat;
+      background-position: 0px 0px, 0px 0px, 0px 0px;
+      filter: saturate(1.05) blur(6px);
+      animation: waterFallDrops 5.5s linear infinite, waterFallMist 4s linear infinite, waterFlowColor 26s ease-in-out infinite;
+      opacity: 0.8;
+    }
+    .app-bg-swirl::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 28% 22%, rgba(255,255,255,0.5), transparent 20%),
+        radial-gradient(circle at 72% 58%, rgba(255,255,255,0.32), transparent 24%),
+        radial-gradient(circle at 45% 85%, rgba(255,255,255,0.28), transparent 22%);
+      mix-blend-mode: screen;
+      animation: waterFallGlints 7s ease-in-out infinite;
+    }
+    @keyframes waterFallDrops {
+      0% { background-position: 0px 0px, 0px 0px, 0px 0px; }
+      100% { background-position: 0px 46px, 0px 0px, 0px 0px; }
+    }
+    @keyframes waterFallMist {
+      0% { background-position: 0px 0px, 0px 0px, 0px 0px; }
+      100% { background-position: 0px 0px, 0px 30px, 0px 0px; }
+    }
+    @keyframes waterFlowColor {
+      0%, 100% { background-position: 0px 0px, 0px 0px, 0px 0px; }
+      50% { background-position: 0px 0px, 0px 0px, 0px 60px; }
+    }
+    @keyframes waterFallGlints {
+      0%, 100% { opacity: 0.7; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(10px); }
+    }
+    [data-theme="dark"] .app-bg-swirl {
+      filter: saturate(0.9) brightness(0.4) blur(6px);
+      opacity: 0.9;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .app-bg-swirl { animation: none; }
+      .app-bg-swirl::after { animation: none; }
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 14px 5%;
+      box-shadow: var(--shadow-sm);
+    }
+    .header-content {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+      text-decoration: none;
+    }
+    .logo-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--c-cyan), var(--c-green));
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 0 16px -2px rgba(0, 195, 200, 0.6), 0 0 16px -2px rgba(167, 229, 61, 0.4);
+      animation: pulse 3s infinite ease-in-out;
+    }
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons & Badges */
+    button, select, input { font-family: inherit; font-size: 0.95rem; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 0;
+      border-radius: var(--radius-md);
+      padding: 10px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: var(--shadow-sm);
+      user-select: none;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .btn:active { transform: translateY(0); }
+    .btn-sm { padding: 6px 12px; font-size: 0.85rem; border-radius: var(--radius-sm); }
+    
+    .btn-primary { background: linear-gradient(135deg, var(--c-green), #8fd11f); color: #1b2400; font-weight: 800; box-shadow: 0 0 16px -3px rgba(167, 229, 61, 0.7); }
+    .btn-primary:hover { box-shadow: 0 0 26px 0px rgba(167, 229, 61, 0.9), var(--shadow-md); }
+    .btn-accent { background: linear-gradient(135deg, var(--c-yellow), #f5a916); color: #4e3500; box-shadow: 0 0 16px -3px rgba(255, 205, 36, 0.65); }
+    .btn-accent:hover { box-shadow: 0 0 26px 0px rgba(255, 205, 36, 0.9), var(--shadow-md); }
+    .btn-arcade { background: linear-gradient(135deg, var(--c-coral), var(--c-peach)); color: white; box-shadow: 0 0 18px -2px rgba(255, 101, 104, 0.65), 0 0 18px -2px rgba(255, 154, 104, 0.45); }
+    .btn-arcade:hover { box-shadow: 0 0 30px 2px rgba(255, 101, 104, 0.9), 0 0 30px 2px rgba(255, 154, 104, 0.6), var(--shadow-md); }
+    .btn-blue { background: linear-gradient(135deg, var(--c-cyan), #00a0a5); color: #ffffff; font-weight: 800; box-shadow: 0 0 16px -3px rgba(0, 195, 200, 0.65); }
+    .btn-blue:hover { box-shadow: 0 0 26px 0px rgba(0, 195, 200, 0.9), var(--shadow-md); }
+    .btn-outline { background: var(--card-bg); border: 1px solid var(--card-border); color: var(--text-main); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-icon { width: 40px; height: 40px; padding: 0; border-radius: 12px; }
+
+    /* Brillo pulsante para llamar la atención al botón principal de jugar */
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px -2px rgba(255, 101, 104, 0.65), 0 0 18px -2px rgba(255, 154, 104, 0.45); }
+      50% { box-shadow: 0 0 34px 4px rgba(255, 101, 104, 0.95), 0 0 34px 4px rgba(255, 154, 104, 0.7); }
+    }
+    #openGameBtn { animation: pulseGlow 2.2s ease-in-out infinite; }
+    #openGameBtn:hover { animation: none; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .badge-primary { background: var(--c-green-light); color: var(--c-green-dark); }
+    .badge-yellow { background: var(--c-yellow-light); color: var(--c-yellow-dark); }
+    .badge-purple, .badge-coral { background: var(--c-coral-light); color: var(--c-coral-dark); }
+    .badge-cyan { background: var(--c-cyan-light); color: var(--c-cyan-dark); }
+    .badge-peach { background: var(--c-peach-light); color: var(--c-peach-dark); }
+    .badge-special {
+      background: linear-gradient(135deg, var(--c-peach-light), var(--c-yellow-light));
+      color: var(--c-peach-dark);
+      border: 1.5px solid var(--c-peach-dark);
+    }
+
+    /* Layout Containers */
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 5% 70px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    /* Hero Section */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .hero-card {
+      background: linear-gradient(135deg, var(--c-cyan-light), var(--card-bg) 60%, var(--c-green-light));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .hero-title {
+      font-size: clamp(2rem, 4.5vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--text-main);
+      margin: 8px 0 12px;
+    }
+    .hero-desc {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 600px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    
+    .season-card {
+      background: linear-gradient(135deg, var(--c-peach-light), var(--card-bg) 65%, var(--c-coral-light));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .season-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .season-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .stat-box {
+      background: var(--card-bg);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--card-border);
+    }
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+    .stat-val { font-size: 1.45rem; font-weight: 900; color: var(--c-green-dark); }
+
+    /* Impact Metrics Bar */
+    .impact-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+    .impact-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s;
+    }
+    .impact-card:hover { transform: translateY(-2px); }
+    .impact-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .impact-info h4 { font-size: 1.25rem; font-weight: 900; line-height: 1.1; }
+    .impact-info p { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
+
+    /* Section Headers */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .section-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Podium Section */
+    .podium-container {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: 16px;
+      align-items: flex-end;
+      margin-bottom: 24px;
+    }
+    .podium-card {
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 20px 16px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.2s;
+    }
+    .podium-card:hover { transform: translateY(-4px); }
+    .podium-first {
+      background: linear-gradient(180deg, var(--c-yellow-light), var(--card-bg));
+      border-color: var(--c-yellow);
+      padding-top: 30px;
+      box-shadow: 0 0 30px -6px rgba(255, 205, 36, 0.55);
+    }
+    .podium-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 900;
+      margin: 0 auto 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .podium-1 { background: var(--c-yellow); color: #4e3500; box-shadow: 0 0 18px -2px rgba(255, 205, 36, 0.8); }
+    .podium-2 { background: var(--c-cyan); color: #ffffff; box-shadow: 0 0 14px -2px rgba(0, 195, 200, 0.7); }
+    .podium-3 { background: var(--c-peach); color: #ffffff; box-shadow: 0 0 14px -2px rgba(255, 154, 104, 0.7); }
+    .podium-team { font-size: 1.35rem; font-weight: 800; }
+    .podium-score { font-size: 1.6rem; font-weight: 900; color: var(--c-green-dark); margin: 6px 0; }
+
+    /* Ranking Grid */
+    .ranking-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .score-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .score-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .score-rank {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--c-green-light);
+      color: var(--c-green-dark);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+    .score-team-name { font-size: 1.25rem; font-weight: 800; }
+    .score-val { font-size: 2rem; font-weight: 900; color: var(--c-green-dark); }
+    .progress-bar-bg {
+      height: 12px;
+      background: var(--card-border);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--c-cyan), var(--c-green));
+      border-radius: var(--radius-full);
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .badges-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .mini-badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-body);
+      border: 1px solid var(--card-border);
+      font-weight: 700;
+    }
+
+    /* Calendar Section */
+    .calendar-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+    }
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+    .cal-day-name {
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 6px 0;
+      text-transform: uppercase;
+    }
+    .cal-day {
+      min-height: 84px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      padding: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.2s;
+    }
+    .cal-day:hover {
+      border-color: var(--green-500);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+    .cal-day.today {
+      border: 2px solid var(--green-500);
+      background: var(--mint);
+    }
+    .cal-day.has-events {
+      background: linear-gradient(135deg, var(--card-bg), var(--blue-100));
+    }
+    .cal-day-num { font-weight: 800; font-size: 0.88rem; }
+    .cal-events-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+    .cal-event-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 6px;
+      background: var(--yellow);
+      color: #854d0e;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .upcoming-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+    .upcoming-item {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .upcoming-date {
+      font-weight: 800;
+      font-size: 0.8rem;
+      color: var(--blue-500);
+    }
+
+    /* Records Table Section */
+    .table-controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .table-search {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+    .table-search input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-main);
+    }
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--card-border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+    th, td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    th {
+      background: linear-gradient(90deg, var(--c-cyan), var(--c-green));
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      font-weight: 800;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    th:first-child { border-top-left-radius: var(--radius-md); }
+    th:last-child { border-top-right-radius: var(--radius-md); }
+    tr:last-child td { border-bottom: 0; }
+    tr:hover td { background: rgba(0, 195, 200, 0.07); }
+    .pts-pill {
+      display: inline-block;
+      color: #ffffff;
+      font-weight: 900;
+      padding: 5px 13px;
+      border-radius: var(--radius-full);
+      font-size: 0.85rem;
+    }
+    .pts-coral  { background: var(--c-coral);  box-shadow: 0 0 10px -1px rgba(255, 101, 104, 0.7); }
+    .pts-peach  { background: var(--c-peach);  box-shadow: 0 0 10px -1px rgba(255, 154, 104, 0.7); }
+    .pts-yellow { background: var(--c-yellow); color: #4e3500; box-shadow: 0 0 10px -1px rgba(255, 205, 36, 0.7); }
+    .pts-green  { background: var(--c-green);  color: #1b2400; box-shadow: 0 0 10px -1px rgba(167, 229, 61, 0.7); }
+    .pts-cyan   { background: var(--c-cyan);   box-shadow: 0 0 10px -1px rgba(0, 195, 200, 0.7); }
+    .table-empty {
+      padding: 36px;
+      text-align: center;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Modal System */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      place-items: center;
+      padding: 20px;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .modal-overlay.active { display: grid; }
+    .modal-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .modal-title { font-size: 1.35rem; font-weight: 800; }
+    .modal-close {
+      background: transparent;
+      border: 0;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      line-height: 1;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+    .form-input, .form-select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus, .form-select:focus {
+      border-color: var(--green-500);
+      box-shadow: 0 0 0 3px rgba(0, 195, 200, 0.2);
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    /* Mini-Game Arcade Styles */
+    .game-modal-box {
+      max-width: 680px;
+      background: linear-gradient(180deg, #3a1a14 0%, #140a08 100%);
+      color: #ffffff;
+      border: 2px solid #ff9a68;
+      box-shadow: 0 0 40px 4px rgba(255, 154, 104, 0.45), 0 0 70px 10px rgba(0, 195, 200, 0.2);
+    }
+    .game-stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+    }
+    .game-stat-item { text-align: center; }
+    .game-stat-num { font-size: 1.6rem; font-weight: 900; color: #00c3c8; text-shadow: 0 0 10px rgba(0, 195, 200, 0.7); }
+    
+    .game-arena {
+      height: 200px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: var(--radius-lg);
+      border: 2px dashed rgba(255, 255, 255, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .trash-item-display {
+      font-size: 56px;
+      animation: bounce 1.2s infinite;
+      user-select: none;
+    }
+    .trash-name-display {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-top: 8px;
+      color: #fef08a;
+    }
+    
+    .bins-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+    .bin-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 10px;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      cursor: pointer;
+      font-weight: 800;
+      color: #ffffff;
+      transition: transform 0.15s, filter 0.15s;
+    }
+    .bin-btn:hover { transform: scale(1.04); filter: brightness(1.1); }
+    .bin-btn:active { transform: scale(0.96); }
+    .bin-white { background: #334155; border-color: #cbd5e1; color: #f8fafc; }
+    .bin-green { background: #065f46; border-color: #34d399; color: #ecfdf5; }
+    .bin-black { background: #18181b; border-color: #71717a; color: #e4e4e7; }
+    .bin-icon { font-size: 32px; }
+    .bin-key { font-size: 0.75rem; opacity: 0.8; background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; }
+
+    /* Canvas Confetti */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    /* Animations */
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 30px 5%;
+      color: var(--text-muted);
+      border-top: 1px solid var(--card-border);
+      font-size: 0.9rem;
+      background: var(--bg-header);
+    }
+
+    /* Print Styles */
+    @media print {
+      header, .hero-actions, .nav-controls, .calendar-layout, .table-controls, .btn, .modal-overlay {
+        display: none !important;
+      }
+      body { background: white !important; color: black !important; }
+      .card { border: 1px solid #ddd !important; box-shadow: none !important; }
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .calendar-layout { grid-template-columns: 1fr; }
+      .podium-container { grid-template-columns: 1fr; }
+      .podium-card { order: 2; }
+      .podium-first { order: 1; }
+      .ranking-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .header-content { flex-direction: column; align-items: stretch; gap: 10px; }
+      .nav-controls { justify-content: center; flex-wrap: wrap; gap: 8px; }
+      .brand { justify-content: center; }
+      .cal-day { min-height: 58px; padding: 4px; }
+      .cal-event-pill { display: none; }
+      .bins-grid { grid-template-columns: 1fr; }
+      .hero-actions { flex-direction: column; align-items: stretch; }
+      .hero-actions .btn { width: 100%; }
+      .hero-title { font-size: clamp(1.6rem, 7vw, 2.4rem); }
+      .table-controls { flex-direction: column; align-items: stretch; }
+      .table-controls .form-select { width: 100% !important; }
+      th, td { padding: 10px 12px; font-size: 0.82rem; }
+      .modal-box { padding: 20px; max-height: 88vh; overflow-y: auto; }
+      .game-modal-box { padding: 20px; }
+      .bin-btn span:not(.bin-icon) { font-size: 0.78rem; }
+      .season-stats-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .impact-section { grid-template-columns: 1fr 1fr; }
+      #ambientBtn span:not(#ambientBtnText) { margin: 0; }
+      .btn { padding: 9px 14px; font-size: 0.88rem; }
+      .btn-sm { padding: 7px 12px; }
+    }
+    @media (max-width: 420px) {
+      #ambientBtnText { display: none; }
+      .impact-section { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 1400px) {
+      main, .header-content, footer > div { max-width: 1400px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-bg-swirl" aria-hidden="true"></div>
+<canvas id="confettiCanvas"></canvas>
+
+<!-- Header -->
+<header>
+  <div class="header-content">
+    <a href="#" class="brand">
+      <div class="logo-icon">♻️</div>
+      <div>
+        <span data-i18n="brand">EcoChallenge School</span>
+        <span class="badge badge-primary" style="margin-left: 6px; font-size: 0.7rem;">PRO</span>
+      </div>
+    </a>
+
+    <div class="nav-controls">
+      <button class="btn btn-sm btn-outline" id="ambientBtn" title="Música de piano relajante (Bucle de 1 min)" style="border-color: var(--c-green); background: var(--c-green-light); color: var(--c-green-dark);">🎹 <span id="ambientBtnText">Piano: ON</span></button>
+      <button class="btn btn-sm btn-outline" id="soundBtn" title="Efectos de sonido">🔊</button>
+      <button class="btn btn-sm btn-outline" id="themeBtn" title="Cambiar tema">🌞</button>
+      <button class="btn btn-sm btn-outline" id="langBtn">🇨🇴 Español</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero & Status Section -->
+  <section class="hero-grid">
+    <div class="card hero-card">
+      <div>
+        <span class="badge badge-yellow" data-i18n="badge">🌟 Reto Escolar de Reciclaje</span>
+        <h1 class="hero-title" data-i18n="title">¡Transforma residuos en victorias!</h1>
+        <p class="hero-desc" data-i18n="intro">Compite en equipo, clasifica los residuos correctamente y lleva a tu salón a la cima del ranking ecológico.</p>
+      </div>
+
+      <div class="hero-actions">
+        <button class="btn btn-arcade" id="openGameBtn">
+          <span>🎮</span> <span data-i18n="playGame">Jugar Eco-Sorting Challenge</span>
+        </button>
+        <button class="btn btn-primary" id="newScoreBtn">
+          <span>➕</span> <span data-i18n="addScore">Registrar Puntos</span>
+        </button>
+        <button class="btn btn-outline" id="manageClassroomsBtn">
+          <span>👥</span> <span data-i18n="manageTeams">Gestionar Salones</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card season-card">
+      <div>
+        <div class="season-header">
+          <span class="badge badge-coral" data-i18n="seasonBadge">Temporada Activa</span>
+          <span id="currentDateText" style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);"></span>
+        </div>
+        <h2 style="font-size: 1.5rem; font-weight: 900; margin-top: 10px;" id="seasonNameDisplay">Green League · 2026</h2>
+      </div>
+
+      <div class="season-stats-grid">
+        <div class="stat-box">
+          <div class="stat-label" data-i18n="totalScore">Puntos Totales</div>
+          <div class="stat-val" id="totalPointsStat">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" data-i18n="leaderTeam">Líder Actual</div>
+          <div class="stat-val" id="leadingTeamStat" style="font-size: 1.25rem;">—</div>
+        </div>
+      </div>
+
+      <div style="font-size: 0.85rem; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center;">
+        <span data-i18n="autoSync">🔄 Sincronización automática</span>
+        <button class="btn btn-sm btn-danger" id="resetDataBtn" data-i18n="resetData">Reiniciar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Eco Impact Metrics -->
+  <section>
+    <div class="section-header" style="margin-bottom: 14px;">
+      <div>
+        <h2 class="section-title">
+          <span>🌱</span> <span data-i18n="impactTitle">Impacto Ecológico y Conservación</span>
+        </h2>
+        <p style="color: var(--text-muted); font-size: 0.92rem; margin-top: 4px; max-width: 820px;" data-i18n="impactSubtitle">
+          Recursos naturales que protegemos y preservamos activamente en el planeta mediante la correcta separación y clasificación de plásticos y residuos reciclables.
+        </p>
+      </div>
+      <span class="badge badge-primary" data-i18n="impactBadge">⚡ Impacto en Vivo</span>
+    </div>
+
+    <div class="impact-section">
+      <div class="impact-card">
+        <div class="impact-icon" style="background: var(--c-cyan-light); color: var(--c-cyan-dark);">🧴</div>
+        <div class="impact-info">
+          <h4 id="statPlastic">0.0 kg</h4>
+          <p data-i18n="impactPlastic">Plástico clasificado</p>
+        </div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-icon" style="background: var(--c-cyan-light); color: var(--c-cyan-dark);">💧</div>
+        <div class="impact-info">
+          <h4 id="statWater">0 L</h4>
+          <p data-i18n="impactWater">Agua ahorrada</p>
+        </div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-icon" style="background: var(--c-green-light); color: var(--c-green-dark);">🌳</div>
+        <div class="impact-info">
+          <h4 id="statTrees">0.0</h4>
+          <p data-i18n="impactTrees">Árboles protegidos eq.</p>
+        </div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-icon" style="background: var(--c-yellow-light); color: var(--c-yellow-dark);">⚡</div>
+        <div class="impact-info">
+          <h4 id="statEnergy">0.0 kWh</h4>
+          <p data-i18n="impactEnergy">Energía preservada</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Podium & Ranking Section -->
+  <section>
+    <div class="section-header">
+      <h2 class="section-title">
+        <span>🏆</span> <span data-i18n="rankingTitle">Clasificación y Podio de Salones</span>
+      </h2>
+      <span class="badge badge-primary" id="teamsCountBadge">6 Equipos</span>
+    </div>
+
+    <!-- Podium -->
+    <div class="podium-container" id="podiumContainer"></div>
+
+    <!-- Ranking Grid -->
+    <div class="ranking-grid" id="rankingGrid"></div>
+  </section>
+
+  <!-- Game Calendar & Upcoming -->
+  <section>
+    <div class="section-header">
+      <h2 class="section-title">
+        <span>📅</span> <span data-i18n="calendarHeading">Calendario de Juegos y Retos</span>
+      </h2>
+      <button class="btn btn-blue" id="addEventBtn">
+        <span>➕</span> <span data-i18n="addGameBtn">Agendar Juego</span>
+      </button>
+    </div>
+
+    <div class="calendar-layout">
+      <div class="card">
+        <div class="calendar-header">
+          <button class="btn btn-sm btn-outline" id="prevMonthBtn">◀</button>
+          <h3 id="calendarMonthTitle" style="font-weight: 800;"></h3>
+          <button class="btn btn-sm btn-outline" id="nextMonthBtn">▶</button>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+          <span>🎯</span> <span data-i18n="upcomingHeading">Próximas Actividades</span>
+        </h3>
+        <div class="upcoming-list" id="upcomingList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Daily Records Table -->
+  <section class="card">
+    <div class="section-header">
+      <h2 class="section-title">
+        <span>📋</span> <span data-i18n="recordsTitle">Historial de Puntuaciones</span>
+      </h2>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn btn-sm btn-outline" id="exportCsvBtn">
+          <span>📥</span> <span data-i18n="exportCsv">Exportar CSV</span>
+        </button>
+        <button class="btn btn-sm btn-outline" id="backupJsonBtn">
+          <span>💾</span> <span data-i18n="backupBtn">Copia de Seguridad</span>
+        </button>
+        <button class="btn btn-sm btn-outline" id="restoreJsonBtn">
+          <span>📂</span> <span data-i18n="restoreBtn">Restaurar</span>
+        </button>
+        <input type="file" id="restoreFileInput" accept=".json" style="display: none;">
+        <button class="btn btn-sm btn-outline" id="printReportBtn">
+          <span>🖨️</span> <span data-i18n="printReport">Imprimir</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="table-controls">
+      <div class="table-search">
+        <input type="text" id="recordSearch" placeholder="🔍 Buscar por juego o actividad..." data-i18n-placeholder="searchPlaceholder">
+      </div>
+      <select id="filterClassroom" class="form-select" style="width: auto; min-width: 160px;">
+        <option value="ALL" data-i18n="allClassrooms">Todos los salones</option>
+      </select>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="thDate">Fecha</th>
+            <th data-i18n="thTime">Hora</th>
+            <th data-i18n="thClassroom">Salón / Equipo</th>
+            <th data-i18n="thGame">Juego / Reto</th>
+            <th data-i18n="thPoints">Puntos</th>
+            <th style="text-align: right;" data-i18n="thAction">Acción</th>
+          </tr>
+        </thead>
+        <tbody id="recordsTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- Footer -->
+<footer>
+  <div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 14px;">
+    <p>♻️ <strong>EcoChallenge School</strong> · <span data-i18n="footerText">Plataforma para competencias ambientales escolares y aprendizaje interactivo.</span></p>
+    
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 22px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);">
+      <div style="font-size: 0.86rem; font-weight: 800; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
+        <span>✨</span> <span data-i18n="creatorsTitle">Proyecto creado con dedicación por:</span> <span>💖</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; align-items: center;">
+        <span class="badge badge-coral" style="font-size: 0.85rem; padding: 6px 14px;">🌸 Valentina Zapata</span>
+        <span class="badge badge-peach" style="font-size: 0.85rem; padding: 6px 14px;">🌼 Sharon Gómez</span>
+        <span class="badge badge-yellow" style="font-size: 0.85rem; padding: 6px 14px;">🌻 Xiany López</span>
+        <span class="badge badge-cyan" style="font-size: 0.85rem; padding: 6px 14px;">🩵 Celeste Choles</span>
+        <span class="badge badge-primary" style="font-size: 0.85rem; padding: 6px 14px;">🌱 Valery Mercado</span>
+        <span class="badge badge-coral" style="font-size: 0.85rem; padding: 6px 14px;">🌺 Sally Páez</span>
+        <span class="badge badge-special" style="font-size: 0.85rem; padding: 6px 14px;">🍃 Valery Ramírez</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- MODAL: Registrar Puntos -->
+<div class="modal-overlay" id="scoreModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 class="modal-title" data-i18n="modalScoreTitle">Registrar Nueva Puntuación</h3>
+      <button class="modal-close" onclick="closeModal('scoreModal')">&times;</button>
+    </div>
+    <form id="scoreForm">
+      <div class="form-group">
+        <label class="form-label" data-i18n="formClassroom">Salón / Equipo</label>
+        <select id="inputScoreClassroom" class="form-select" required></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="formGame">Nombre del Juego o Reto</label>
+        <input type="text" id="inputScoreGame" class="form-input" placeholder="Ej: Recolección de botellas PET" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="formPoints">Puntos Otorgados</label>
+        <input type="number" id="inputScorePoints" class="form-input" min="1" max="10000" value="15" required>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('scoreModal')" data-i18n="btnCancel">Cancelar</button>
+        <button type="submit" class="btn btn-primary" data-i18n="btnSave">Guardar Puntos</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Agendar Evento / Juego -->
+<div class="modal-overlay" id="eventModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 class="modal-title" data-i18n="modalEventTitle">Agendar Juego en Calendario</h3>
+      <button class="modal-close" onclick="closeModal('eventModal')">&times;</button>
+    </div>
+    <form id="eventForm">
+      <div class="form-group">
+        <label class="form-label" data-i18n="formEventName">Nombre del Evento / Juego</label>
+        <input type="text" id="inputEventName" class="form-input" placeholder="Ej: Gran Trivia Ecológica" required>
+      </div>
+      <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div>
+          <label class="form-label" data-i18n="formDate">Fecha</label>
+          <input type="date" id="inputEventDate" class="form-input" required>
+        </div>
+        <div>
+          <label class="form-label" data-i18n="formTime">Hora</label>
+          <input type="time" id="inputEventTime" class="form-input" value="09:00" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="formEventHost">Salón Anfitrión / Participante</label>
+        <select id="inputEventHost" class="form-select"></select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('eventModal')" data-i18n="btnCancel">Cancelar</button>
+        <button type="submit" class="btn btn-blue" data-i18n="btnSchedule">Agendar Evento</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Gestionar Salones -->
+<div class="modal-overlay" id="classroomsModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 class="modal-title" data-i18n="modalTeamsTitle">Gestionar Salones y Equipos</h3>
+      <button class="modal-close" onclick="closeModal('classroomsModal')">&times;</button>
+    </div>
+    <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+      <input type="text" id="newTeamInput" class="form-input" placeholder="Nombre de salón (ej: 6B o Eco-Team)" style="flex:1;">
+      <button class="btn btn-primary" id="addNewTeamBtn" data-i18n="btnAdd">Agregar</button>
+    </div>
+    <div style="max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;" id="teamsManageList"></div>
+
+    <div style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--card-border);">
+      <label class="form-label" data-i18n="gamePlayerLimitLabel">Cantidad límite de jugadores por grupo (Eco-Sorting Challenge):</label>
+      <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+        <input type="number" id="gamePlayerLimitInput" class="form-input" min="1" step="1" style="max-width: 120px;">
+        <button type="button" class="btn btn-accent btn-sm" id="saveGamePlayerLimitBtn" data-i18n="btnSaveLimit">Guardar Límite</button>
+      </div>
+      <label class="form-label" data-i18n="groupProgressTitle">Progreso de participación por grupo:</label>
+      <div style="max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;" id="gameProgressList"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" onclick="closeModal('classroomsModal')" data-i18n="btnClose">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Minijuego Arcade "Eco-Sorting Challenge" -->
+<div class="modal-overlay" id="gameModal">
+  <div class="modal-box game-modal-box">
+    <div class="modal-header">
+      <h3 class="modal-title" style="color: #00c3c8;">🎮 Eco-Sorting Challenge</h3>
+      <button class="modal-close" style="color:#ffffff;" onclick="closeGameModal()">&times;</button>
+    </div>
+
+    <!-- Pantalla Inicial del Juego -->
+    <div id="gameStartScreen" style="text-align: center; padding: 20px 0;">
+      <div style="font-size: 48px; margin-bottom: 10px;">♻️⏱️</div>
+      <h2 style="font-size: 1.5rem; font-weight: 900; margin-bottom: 8px;" data-i18n="gameReadyTitle">¿Listo para clasificar residuos?</h2>
+      <p style="color: #94a3b8; font-size: 0.95rem; margin-bottom: 20px;" data-i18n="gameInstructions">
+        Clasifica cada residuo en la caneca correcta antes de que se agote el tiempo (30 segundos). ¡Haz combos para multiplicar tus puntos!
+      </p>
+      <button class="btn btn-arcade" style="padding: 14px 28px; font-size: 1.1rem;" onclick="startGame()">
+        🚀 <span data-i18n="gameStartBtn">¡Empezar Juego!</span>
+      </button>
+    </div>
+
+    <!-- Pantalla Bloqueada: el dispositivo ya completó el reto -->
+    <div id="gameLockedScreen" style="display: none; text-align: center; padding: 20px 0;">
+      <div style="font-size: 48px; margin-bottom: 10px;">🔒♻️</div>
+      <h2 style="font-size: 1.4rem; font-weight: 900;" data-i18n="gameLockedTitle">¡Ya completaste este reto!</h2>
+      <p style="color: #94a3b8; font-size: 0.9rem; margin: 8px 0 16px;" data-i18n="gameLockedText">
+        Este dispositivo ya jugó el Eco-Sorting Challenge. Si necesitas otra oportunidad, habla con tu profesor.
+      </p>
+      <p id="gameLockedMotivationalMsg" style="color: var(--c-green-dark, #5e792f); font-weight: 700; font-size: 0.9rem; line-height: 1.4; padding: 0 6px;"></p>
+    </div>
+
+    <!-- Pantalla Activa del Juego -->
+    <div id="gamePlayScreen" style="display: none;">
+      <div class="game-stats-bar">
+        <div class="game-stat-item">
+          <div style="font-size: 0.75rem; color: #94a3b8;">TIEMPO</div>
+          <div class="game-stat-num" id="gameTimer" style="color:#ff6568;">30s</div>
+        </div>
+        <div class="game-stat-item">
+          <div style="font-size: 0.75rem; color: #94a3b8;">PUNTOS</div>
+          <div class="game-stat-num" id="gameScore">0</div>
+        </div>
+        <div class="game-stat-item">
+          <div style="font-size: 0.75rem; color: #94a3b8;">COMBO</div>
+          <div class="game-stat-num" id="gameCombo" style="color:#ffcd24;">x1</div>
+        </div>
+      </div>
+
+      <div class="game-arena">
+        <div class="trash-item-display" id="gameTrashEmoji">🧴</div>
+        <div class="trash-name-display" id="gameTrashName">Botella Plástica</div>
+      </div>
+
+      <div class="bins-grid">
+        <button class="bin-btn bin-white" onclick="handleBinChoice('white')">
+          <span class="bin-icon">⚪</span>
+          <span>Aprovechables</span>
+          <span class="bin-key">Tecla: 1 / A</span>
+        </button>
+        <button class="bin-btn bin-green" onclick="handleBinChoice('green')">
+          <span class="bin-icon">🟢</span>
+          <span>Orgánicos</span>
+          <span class="bin-key">Tecla: 2 / S</span>
+        </button>
+        <button class="bin-btn bin-black" onclick="handleBinChoice('black')">
+          <span class="bin-icon">⚫</span>
+          <span>No Aprovechables</span>
+          <span class="bin-key">Tecla: 3 / D</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pantalla Final del Juego -->
+    <div id="gameOverScreen" style="display: none; text-align: center; padding: 20px 0;">
+      <div style="font-size: 48px; margin-bottom: 10px;">🏆✨</div>
+      <h2 style="font-size: 1.6rem; font-weight: 900;" data-i18n="gameOverTitle">¡Tiempo Finalizado!</h2>
+      <p id="gameAccuracyTextEl" style="color: #94a3b8; margin: 8px 0 8px;"></p>
+      <p id="gameMotivationalMsg" style="color: #a7e5b0; font-weight: 700; font-size: 0.9rem; line-height: 1.4; margin: 0 0 16px; padding: 0 6px;"></p>
+
+      <div style="background: rgba(255,255,255,0.08); padding: 16px; border-radius: var(--radius-md); margin-bottom: 14px; text-align: left;">
+        <label class="form-label" style="color:#ffffff;" data-i18n="chooseYourGroup">Elige tu grupo para registrar tu participación:</label>
+        <select id="gameAssignClassroom" class="form-select" style="background:#1a0f0c; color:white; border-color:#ff9a68;"></select>
+        <p style="color:#94a3b8; font-size: 0.82rem; margin-top: 8px;" data-i18n="gameLimitHint">
+          Los primeros 3 grupos que reúnan la cantidad límite de jugadores ganan 15 puntos automáticamente.
+        </p>
+        <p id="gameGroupProgressText" style="color:#00c3c8; font-size: 0.85rem; font-weight: 700; margin-top: 6px;"></p>
+      </div>
+
+      <div style="display: flex; gap: 10px; justify-content: center;">
+        <button id="playAgainBtn" class="btn btn-outline" style="color:white; border-color:#ff9a68;" onclick="startGame()" data-i18n="playAgain">Jugar de nuevo</button>
+        <button class="btn btn-primary" onclick="registerGameParticipation()" data-i18n="registerParticipation">Registrar Participación</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Notificación Flotante de Guardado en Memoria (Toast) -->
+<div id="toastNotification" style="position: fixed; bottom: 24px; right: 24px; z-index: 9999; background: var(--card-bg); color: var(--text-main); border: 2px solid var(--c-green); padding: 12px 20px; border-radius: var(--radius-md); box-shadow: var(--shadow-lg), 0 0 20px -2px rgba(167, 229, 61, 0.55); display: none; align-items: center; gap: 10px; font-weight: 800; font-size: 0.9rem; pointer-events: none;">
+  <span>💾</span> <span id="toastText">Datos guardados en memoria del navegador</span>
+</div>
+
+<script>
+/* ==========================================================
+   DICCIONARIO DE TRADUCCIÓN (BILINGÜE: ES / EN)
+   ========================================================== */
+const translations = {
+  es: {
+    brand: "EcoChallenge School",
+    badge: "🌟 Reto Escolar de Reciclaje",
+    title: "¡Transforma residuos en victorias!",
+    intro: "Compite en equipo, clasifica los residuos correctamente y lleva a tu salón a la cima del ranking ecológico.",
+    playGame: "Jugar Eco-Sorting Challenge",
+    addScore: "Registrar Puntos",
+    manageTeams: "Gestionar Salones",
+    seasonBadge: "Temporada Activa",
+    totalScore: "Puntos Totales",
+    leaderTeam: "Líder Actual",
+    autoSync: "🟢 Auto-guardado en memoria",
+    resetData: "Reiniciar",
+    impactTitle: "Impacto Ecológico y Conservación",
+    impactSubtitle: "Recursos naturales que protegemos y preservamos activamente en el planeta mediante la correcta separación y clasificación de plásticos y residuos reciclables.",
+    impactBadge: "⚡ Impacto en Vivo",
+    impactPlastic: "Plástico clasificado",
+    impactWater: "Agua ahorrada",
+    impactTrees: "Árboles protegidos eq.",
+    impactEnergy: "Energía preservada",
+    rankingTitle: "Clasificación y Podio de Salones",
+    calendarHeading: "Calendario de Juegos y Retos",
+    addGameBtn: "Agendar Juego",
+    upcomingHeading: "Próximas Actividades",
+    recordsTitle: "Historial de Puntuaciones",
+    exportCsv: "Exportar CSV",
+    backupBtn: "Copia de Seguridad",
+    restoreBtn: "Restaurar Copia",
+    toastSaved: "¡Datos guardados en la memoria del navegador!",
+    toastRestored: "¡Copia de seguridad restaurada con éxito!",
+    restoreConfirm: "¿Deseas restaurar esta copia de seguridad? Se actualizarán todos los datos del dashboard.",
+    restoreError: "El archivo seleccionado no es una copia de seguridad válida.",
+    printReport: "Imprimir",
+    searchPlaceholder: "🔍 Buscar por juego o actividad...",
+    allClassrooms: "Todos los salones",
+    thDate: "Fecha",
+    thTime: "Hora",
+    thClassroom: "Salón / Equipo",
+    thGame: "Juego / Reto",
+    thPoints: "Puntos",
+    thAction: "Acción",
+    footerText: "Plataforma para competencias ambientales escolares y aprendizaje interactivo.",
+    modalScoreTitle: "Registrar Nueva Puntuación",
+    formClassroom: "Salón / Equipo",
+    formGame: "Nombre del Juego o Reto",
+    formPoints: "Puntos Otorgados",
+    btnCancel: "Cancelar",
+    btnSave: "Guardar Puntos",
+    modalEventTitle: "Agendar Juego en Calendario",
+    formEventName: "Nombre del Evento / Juego",
+    formDate: "Fecha",
+    formTime: "Hora",
+    formEventHost: "Salón Anfitrión / Participante",
+    btnSchedule: "Agendar Evento",
+    modalTeamsTitle: "Gestionar Salones y Equipos",
+    btnAdd: "Agregar",
+    btnClose: "Cerrar",
+    gameReadyTitle: "¿Listo para clasificar residuos?",
+    gameInstructions: "Clasifica cada residuo en la caneca correcta antes de que se agote el tiempo (30 segundos). ¡Haz combos para multiplicar tus puntos!",
+    gameStartBtn: "¡Empezar Juego!",
+    gameOverTitle: "¡Tiempo Finalizado!",
+    gameLockedTitle: "¡Ya completaste este reto!",
+    gameLockedText: "Este dispositivo ya jugó el Eco-Sorting Challenge. Si necesitas otra oportunidad, habla con tu profesor.",
+    assignScoreTo: "Asignar estos puntos a un salón:",
+    playAgain: "Jugar de nuevo",
+    claimPoints: "Asignar y Guardar",
+    gameAccuracyPrefix: "Precisión de esta ronda:",
+    gameAccuracySuffix: "pts (no se guardan)",
+    chooseYourGroup: "Elige tu grupo para registrar tu participación:",
+    gameLimitHint: "Los primeros 3 grupos que reúnan la cantidad límite de jugadores ganan 15 puntos automáticamente.",
+    registerParticipation: "Registrar Participación",
+    gamePlayerLimitLabel: "Cantidad límite de jugadores por grupo (Eco-Sorting Challenge):",
+    btnSaveLimit: "Guardar Límite",
+    groupProgressTitle: "Progreso de participación por grupo:",
+    groupAlreadyWon: "¡ya ganó sus 15 puntos!",
+    playersWord: "jugadores",
+    groupWonBonus: "alcanzó el límite y ganó 15 puntos 🎉",
+    invalidLimit: "Ingresa un número válido mayor a 0.",
+    noEventsDay: "No hay eventos programados para este día.",
+    noUpcoming: "No hay juegos futuros programados.",
+    noRecords: "Aún no se han registrado puntuaciones.",
+    confirmReset: "¿Estás seguro de reiniciar todos los datos? Se restaurarán los valores iniciales.",
+    confirmDeleteRecord: "¿Deseas eliminar este registro?",
+    confirmDeleteTeam: "¿Deseas eliminar este salón?",
+    promptTeamName: "Escribe el nombre del nuevo salón:",
+    badgeStarter: "Eco Starter",
+    badge100: "Club 100+",
+    badge250: "Leyenda Verde",
+    badgePodium: "En Podio",
+    pianoOn: "Piano: ON",
+    pianoOff: "Piano: OFF",
+    pianoTooltip: "Música de piano relajante (Bucle continuo de más de 1 minuto)",
+    creatorsTitle: "Proyecto creado con dedicación por:"
+  },
+  en: {
+    brand: "EcoChallenge School",
+    badge: "🌟 School Recycling Challenge",
+    title: "Turn waste into victories!",
+    intro: "Team up, sort waste correctly, and lead your classroom to the top of the eco ranking leaderboard.",
+    playGame: "Play Eco-Sorting Challenge",
+    addScore: "Add Score",
+    manageTeams: "Manage Classrooms",
+    seasonBadge: "Active Season",
+    totalScore: "Total Points",
+    leaderTeam: "Current Leader",
+    autoSync: "🟢 Auto-saved in browser memory",
+    resetData: "Reset",
+    impactTitle: "Eco-Impact & Environmental Conservation",
+    impactSubtitle: "Natural resources actively protected and preserved through our responsible sorting and recycling of plastics and waste materials.",
+    impactBadge: "⚡ Live Impact",
+    impactPlastic: "Plastic sorted",
+    impactWater: "Water saved",
+    impactTrees: "Trees protected eq.",
+    impactEnergy: "Energy preserved",
+    rankingTitle: "Classroom Ranking & Podium",
+    calendarHeading: "Games & Challenge Calendar",
+    addGameBtn: "Schedule Game",
+    upcomingHeading: "Upcoming Activities",
+    recordsTitle: "Score History",
+    exportCsv: "Export CSV",
+    backupBtn: "Backup Data",
+    restoreBtn: "Restore Backup",
+    toastSaved: "Data saved to browser memory!",
+    toastRestored: "Backup restored successfully!",
+    restoreConfirm: "Do you want to restore this backup? It will update all dashboard data.",
+    restoreError: "The selected file is not a valid backup file.",
+    printReport: "Print",
+    searchPlaceholder: "🔍 Search by game or activity...",
+    allClassrooms: "All Classrooms",
+    thDate: "Date",
+    thTime: "Time",
+    thClassroom: "Classroom / Team",
+    thGame: "Game / Challenge",
+    thPoints: "Points",
+    thAction: "Action",
+    footerText: "Platform for school environmental challenges and interactive learning.",
+    modalScoreTitle: "Add New Score Record",
+    formClassroom: "Classroom / Team",
+    formGame: "Game or Challenge Name",
+    formPoints: "Awarded Points",
+    btnCancel: "Cancel",
+    btnSave: "Save Score",
+    modalEventTitle: "Schedule Game in Calendar",
+    formEventName: "Event / Game Name",
+    formDate: "Date",
+    formTime: "Time",
+    formEventHost: "Host / Participating Classroom",
+    btnSchedule: "Schedule Event",
+    modalTeamsTitle: "Manage Classrooms & Teams",
+    btnAdd: "Add",
+    btnClose: "Close",
+    gameReadyTitle: "Ready to sort waste?",
+    gameInstructions: "Sort each waste item into the correct bin before time runs out (30 seconds). Build combos for bonus points!",
+    gameStartBtn: "Start Game!",
+    gameOverTitle: "Time's Up!",
+    gameLockedTitle: "You already completed this challenge!",
+    gameLockedText: "This device already played the Eco-Sorting Challenge. If you need another chance, talk to your teacher.",
+    assignScoreTo: "Assign these earned points to:",
+    playAgain: "Play again",
+    claimPoints: "Assign & Save",
+    gameAccuracyPrefix: "This round's accuracy:",
+    gameAccuracySuffix: "pts (not saved)",
+    chooseYourGroup: "Choose your group to register your participation:",
+    gameLimitHint: "The first 3 groups to reach the player limit automatically win 15 points.",
+    registerParticipation: "Register Participation",
+    gamePlayerLimitLabel: "Player limit per group (Eco-Sorting Challenge):",
+    btnSaveLimit: "Save Limit",
+    groupProgressTitle: "Group participation progress:",
+    groupAlreadyWon: "already won its 15 points!",
+    playersWord: "players",
+    groupWonBonus: "reached the limit and won 15 points 🎉",
+    invalidLimit: "Enter a valid number greater than 0.",
+    noEventsDay: "No events scheduled for this date.",
+    noUpcoming: "No upcoming games scheduled.",
+    noRecords: "No score records logged yet.",
+    confirmReset: "Are you sure you want to reset all data to default values?",
+    confirmDeleteRecord: "Do you want to delete this record?",
+    confirmDeleteTeam: "Do you want to remove this classroom?",
+    promptTeamName: "Enter the new classroom/team name:",
+    badgeStarter: "Eco Starter",
+    badge100: "Club 100+",
+    badge250: "Green Legend",
+    badgePodium: "Podium Hero",
+    pianoOn: "Piano: ON",
+    pianoOff: "Piano: OFF",
+    pianoTooltip: "Relaxing piano music (Continuous 1+ minute loop)",
+    creatorsTitle: "Project lovingly created by:"
+  }
+};
+
+/* ==========================================================
+   MOTOR DE PIANO AMBIENTAL (Web Audio API - Bucle de 1+ Min)
+   ========================================================== */
+let audioCtx = null;
+let soundEnabled = true;
+let ambientEnabled = localStorage.getItem("ecoAmbientEnabled") !== "false";
+let isAmbientPlaying = false;
+let ambientMasterGain = null;
+let ambientActiveOscs = [];
+let ambientPianoTimer = null;
+
+// Frecuencias exactas de notas para el piano acústico
+const PIANO_NOTES = {
+  F2: 87.31, G2: 98.00, A2: 110.00, B2: 123.47,
+  C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+  C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+  C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+  C6: 1046.50, D6: 1174.66, E6: 1318.51
+};
+
+// Partitura de Piano de 20 Compases (80 Tiempos @ 72 BPM = 66.67 Segundos de Música Continua)
+const PIANO_COMPOSITION = [
+  // Compás 1: Cmaj7 (0s - 3.33s)
+  [0, PIANO_NOTES.C3, 3.5, 0.42], [1, PIANO_NOTES.G3, 2.5, 0.28], [2, PIANO_NOTES.E4, 2.0, 0.30], [3, PIANO_NOTES.G4, 1.8, 0.26],
+  [0, PIANO_NOTES.E5, 2.0, 0.55], [2, PIANO_NOTES.D5, 1.0, 0.46], [3, PIANO_NOTES.C5, 1.5, 0.50],
+
+  // Compás 2: G/B (3.33s - 6.67s)
+  [4, PIANO_NOTES.B2, 3.5, 0.40], [5, PIANO_NOTES.G3, 2.5, 0.28], [6, PIANO_NOTES.D4, 2.0, 0.28], [7, PIANO_NOTES.G4, 1.8, 0.25],
+  [4, PIANO_NOTES.D5, 2.0, 0.52], [6, PIANO_NOTES.C5, 1.0, 0.45], [7, PIANO_NOTES.B4, 1.5, 0.50],
+
+  // Compás 3: Am7 (6.67s - 10.0s)
+  [8, PIANO_NOTES.A2, 3.5, 0.42], [9, PIANO_NOTES.E3, 2.5, 0.28], [10, PIANO_NOTES.C4, 2.0, 0.30], [11, PIANO_NOTES.E4, 1.8, 0.26],
+  [8, PIANO_NOTES.C5, 1.5, 0.50], [9.5, PIANO_NOTES.B4, 0.8, 0.42], [10, PIANO_NOTES.A4, 1.5, 0.48], [11.5, PIANO_NOTES.C5, 0.8, 0.46],
+
+  // Compás 4: Fadd9 (10.0s - 13.33s)
+  [12, PIANO_NOTES.F2, 3.5, 0.44], [13, PIANO_NOTES.C3, 2.5, 0.28], [14, PIANO_NOTES.A3, 2.0, 0.30], [15, PIANO_NOTES.C4, 1.8, 0.26],
+  [12, PIANO_NOTES.G4, 1.0, 0.44], [13, PIANO_NOTES.A4, 1.0, 0.48], [14, PIANO_NOTES.C5, 1.0, 0.52], [15, PIANO_NOTES.D5, 1.8, 0.56],
+
+  // Compás 5: Em7 (13.33s - 16.67s)
+  [16, PIANO_NOTES.E2, 3.5, 0.40], [17, PIANO_NOTES.B2, 2.5, 0.28], [18, PIANO_NOTES.G3, 2.0, 0.28], [19, PIANO_NOTES.B3, 1.8, 0.25],
+  [16, PIANO_NOTES.E5, 1.8, 0.56], [18, PIANO_NOTES.G5, 1.2, 0.58], [19, PIANO_NOTES.E5, 1.5, 0.50],
+
+  // Compás 6: Am7 (16.67s - 20.0s)
+  [20, PIANO_NOTES.A2, 3.5, 0.42], [21, PIANO_NOTES.E3, 2.5, 0.28], [22, PIANO_NOTES.C4, 2.0, 0.30], [23, PIANO_NOTES.E4, 1.8, 0.26],
+  [20, PIANO_NOTES.C5, 1.0, 0.48], [21, PIANO_NOTES.D5, 1.0, 0.52], [22, PIANO_NOTES.E5, 2.0, 0.56],
+
+  // Compás 7: Dm7 (20.0s - 23.33s)
+  [24, PIANO_NOTES.D3, 3.5, 0.42], [25, PIANO_NOTES.A3, 2.5, 0.28], [26, PIANO_NOTES.F4, 2.0, 0.30], [27, PIANO_NOTES.A4, 1.8, 0.26],
+  [24, PIANO_NOTES.F5, 1.8, 0.56], [26, PIANO_NOTES.E5, 1.0, 0.48], [27, PIANO_NOTES.D5, 1.5, 0.50],
+
+  // Compás 8: G7sus4 -> G (23.33s - 26.67s)
+  [28, PIANO_NOTES.G2, 3.5, 0.44], [29, PIANO_NOTES.D3, 2.5, 0.28], [30, PIANO_NOTES.F3, 2.0, 0.28], [31, PIANO_NOTES.B3, 1.8, 0.26],
+  [28, PIANO_NOTES.C5, 2.0, 0.52], [30, PIANO_NOTES.B4, 1.2, 0.48], [31, PIANO_NOTES.G4, 1.8, 0.45],
+
+  // Compás 9: Cmaj7 Variación (26.67s - 30.0s)
+  [32, PIANO_NOTES.C3, 3.5, 0.44], [33, PIANO_NOTES.G3, 2.5, 0.28], [34, PIANO_NOTES.E4, 2.0, 0.30], [35, PIANO_NOTES.B4, 1.8, 0.28],
+  [32, PIANO_NOTES.G5, 2.0, 0.60], [34, PIANO_NOTES.E5, 1.0, 0.50], [35, PIANO_NOTES.D5, 1.5, 0.46],
+
+  // Compás 10: G/B (30.0s - 33.33s)
+  [36, PIANO_NOTES.B2, 3.5, 0.40], [37, PIANO_NOTES.G3, 2.5, 0.28], [38, PIANO_NOTES.D4, 2.0, 0.28], [39, PIANO_NOTES.G4, 1.8, 0.26],
+  [36, PIANO_NOTES.D5, 1.5, 0.50], [37.5, PIANO_NOTES.E5, 0.8, 0.46], [38, PIANO_NOTES.G5, 2.0, 0.58],
+
+  // Compás 11: Am9 (33.33s - 36.67s)
+  [40, PIANO_NOTES.A2, 3.5, 0.44], [41, PIANO_NOTES.E3, 2.5, 0.28], [42, PIANO_NOTES.B3, 2.0, 0.28], [43, PIANO_NOTES.C4, 1.8, 0.26],
+  [40, PIANO_NOTES.A5, 1.5, 0.62], [41.5, PIANO_NOTES.G5, 0.8, 0.52], [42, PIANO_NOTES.E5, 1.0, 0.48], [43, PIANO_NOTES.D5, 1.5, 0.44],
+
+  // Compás 12: Fmaj7 (36.67s - 40.0s)
+  [44, PIANO_NOTES.F2, 3.5, 0.44], [45, PIANO_NOTES.C3, 2.5, 0.28], [46, PIANO_NOTES.E4, 2.0, 0.30], [47, PIANO_NOTES.A4, 1.8, 0.26],
+  [44, PIANO_NOTES.C5, 1.0, 0.48], [45, PIANO_NOTES.D5, 1.0, 0.50], [46, PIANO_NOTES.E5, 1.0, 0.54], [47, PIANO_NOTES.G5, 1.8, 0.58],
+
+  // Compás 13: Dm9 (40.0s - 43.33s)
+  [48, PIANO_NOTES.D3, 3.5, 0.42], [49, PIANO_NOTES.A3, 2.5, 0.28], [50, PIANO_NOTES.C4, 2.0, 0.30], [51, PIANO_NOTES.E4, 1.8, 0.26],
+  [48, PIANO_NOTES.F5, 1.2, 0.54], [49.5, PIANO_NOTES.G5, 0.8, 0.52], [50, PIANO_NOTES.A5, 2.0, 0.60],
+
+  // Compás 14: Em7 (43.33s - 46.67s)
+  [52, PIANO_NOTES.E2, 3.5, 0.40], [53, PIANO_NOTES.B2, 2.5, 0.28], [54, PIANO_NOTES.G3, 2.0, 0.28], [55, PIANO_NOTES.D4, 1.8, 0.26],
+  [52, PIANO_NOTES.G5, 1.2, 0.56], [53.5, PIANO_NOTES.A5, 0.8, 0.54], [54, PIANO_NOTES.B5, 1.5, 0.62], [55.5, PIANO_NOTES.G5, 0.8, 0.50],
+
+  // Compás 15: Fadd9 (46.67s - 50.0s)
+  [56, PIANO_NOTES.F2, 3.5, 0.44], [57, PIANO_NOTES.C3, 2.5, 0.28], [58, PIANO_NOTES.G3, 2.0, 0.30], [59, PIANO_NOTES.A3, 1.8, 0.26],
+  [56, PIANO_NOTES.A5, 1.5, 0.60], [57.5, PIANO_NOTES.G5, 0.8, 0.52], [58, PIANO_NOTES.F5, 1.0, 0.50], [59, PIANO_NOTES.E5, 1.5, 0.46],
+
+  // Compás 16: Gsus4 -> G (50.0s - 53.33s)
+  [60, PIANO_NOTES.G2, 3.5, 0.44], [61, PIANO_NOTES.D3, 2.5, 0.28], [62, PIANO_NOTES.C4, 2.0, 0.30], [63, PIANO_NOTES.D4, 1.8, 0.26],
+  [60, PIANO_NOTES.D5, 1.0, 0.48], [61, PIANO_NOTES.E5, 1.0, 0.50], [62, PIANO_NOTES.F5, 1.0, 0.54], [63, PIANO_NOTES.G5, 1.8, 0.58],
+
+  // Compás 17: Am7 (53.33s - 56.67s)
+  [64, PIANO_NOTES.A2, 3.5, 0.42], [65, PIANO_NOTES.E3, 2.5, 0.28], [66, PIANO_NOTES.C4, 2.0, 0.30], [67, PIANO_NOTES.G4, 1.8, 0.26],
+  [64, PIANO_NOTES.E5, 1.2, 0.52], [65.5, PIANO_NOTES.D5, 0.8, 0.46], [66, PIANO_NOTES.C5, 1.0, 0.46], [67, PIANO_NOTES.B4, 1.5, 0.44],
+
+  // Compás 18: Em/G (56.67s - 60.0s)
+  [68, PIANO_NOTES.G2, 3.5, 0.40], [69, PIANO_NOTES.E3, 2.5, 0.28], [70, PIANO_NOTES.B3, 2.0, 0.28], [71, PIANO_NOTES.E4, 1.8, 0.26],
+  [68, PIANO_NOTES.B4, 1.5, 0.46], [69.5, PIANO_NOTES.C5, 0.8, 0.46], [70, PIANO_NOTES.D5, 2.0, 0.52],
+
+  // Compás 19: Fadd9 (60.0s - 63.33s)
+  [72, PIANO_NOTES.F2, 3.5, 0.44], [73, PIANO_NOTES.C3, 2.5, 0.28], [74, PIANO_NOTES.A3, 2.0, 0.30], [75, PIANO_NOTES.C4, 1.8, 0.26],
+  [72, PIANO_NOTES.E5, 1.5, 0.50], [73.5, PIANO_NOTES.D5, 0.8, 0.46], [74, PIANO_NOTES.C5, 2.0, 0.48],
+
+  // Compás 20: G6 Cadencia (63.33s - 66.67s -> Conduce suavemente al inicio)
+  [76, PIANO_NOTES.G2, 3.5, 0.44], [77, PIANO_NOTES.D3, 2.5, 0.28], [78, PIANO_NOTES.B3, 2.0, 0.28], [79, PIANO_NOTES.E4, 1.8, 0.26],
+  [76, PIANO_NOTES.D5, 1.2, 0.46], [77.5, PIANO_NOTES.C5, 0.8, 0.44], [78, PIANO_NOTES.B4, 1.0, 0.42], [79, PIANO_NOTES.D5, 1.5, 0.48]
+];
+
+function initAudio() {
+  if (!audioCtx) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (AudioContext) audioCtx = new AudioContext();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+function playPianoNote(freq, startTime, duration = 2.0, velocity = 0.5) {
+  if (!isAmbientPlaying || !audioCtx || !ambientMasterGain) return;
+  try {
+    // 1. Armónico fundamental (Seno puro)
+    const osc1 = audioCtx.createOscillator();
+    const gain1 = audioCtx.createGain();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(freq, startTime);
+
+    // 2. Segundo armónico (Octava superior suave)
+    const osc2 = audioCtx.createOscillator();
+    const gain2 = audioCtx.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(freq * 2, startTime);
+
+    // 3. Tercer armónico (Timbre amaderado)
+    const osc3 = audioCtx.createOscillator();
+    const gain3 = audioCtx.createGain();
+    osc3.type = 'triangle';
+    osc3.frequency.setValueAtTime(freq * 3, startTime);
+
+    // Filtro para modelar la resonancia de la caja acústica del piano
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(Math.min(4200, freq * 5.5), startTime);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(180, freq * 1.2), startTime + duration);
+
+    // Envolvente de volumen acústico (ataque percusivo + decaimiento exponencial natural)
+    const mainGain = audioCtx.createGain();
+    mainGain.gain.setValueAtTime(0.0001, startTime);
+    mainGain.gain.linearRampToValueAtTime(velocity * 0.28, startTime + 0.008);
+    mainGain.gain.exponentialRampToValueAtTime(velocity * 0.10, startTime + 0.35);
+    mainGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    gain1.gain.setValueAtTime(0.70, startTime);
+    gain2.gain.setValueAtTime(0.22, startTime);
+    gain3.gain.setValueAtTime(0.10, startTime);
+
+    osc1.connect(gain1);
+    osc2.connect(gain2);
+    osc3.connect(gain3);
+
+    gain1.connect(filter);
+    gain2.connect(filter);
+    gain3.connect(filter);
+
+    filter.connect(mainGain);
+    mainGain.connect(ambientMasterGain);
+
+    osc1.start(startTime);
+    osc2.start(startTime);
+    osc3.start(startTime);
+
+    const stopTime = startTime + duration + 0.15;
+    osc1.stop(stopTime);
+    osc2.stop(stopTime);
+    osc3.stop(stopTime);
+
+    ambientActiveOscs.push(osc1, osc2, osc3);
+  } catch (e) {}
+}
+
+function startAmbientSound() {
+  if (isAmbientPlaying) return;
+  try {
+    initAudio();
+    if (!audioCtx) return;
+
+    ambientMasterGain = audioCtx.createGain();
+    ambientMasterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+    ambientMasterGain.gain.exponentialRampToValueAtTime(0.35, audioCtx.currentTime + 1.2);
+    ambientMasterGain.connect(audioCtx.destination);
+
+    isAmbientPlaying = true;
+    updateAmbientUI();
+
+    schedulePianoLoop();
+  } catch (e) {
+    console.warn("Piano ambient error:", e);
+  }
+}
+
+function schedulePianoLoop() {
+  if (!isAmbientPlaying || !audioCtx) return;
+
+  const secondsPerBeat = 60 / 72; // 0.8333 segundos por tiempo
+  const loopDurationSeconds = 80 * secondsPerBeat; // 66.67 segundos totales
+  const startLoopTime = audioCtx.currentTime + 0.1;
+
+  // Programar cada una de las notas del bucle de 1+ minuto
+  PIANO_COMPOSITION.forEach(([beat, freq, durBeats, vel]) => {
+    const noteStartTime = startLoopTime + (beat * secondsPerBeat);
+    const noteDuration = durBeats * secondsPerBeat;
+    playPianoNote(freq, noteStartTime, noteDuration, vel);
+  });
+
+  // Programar la siguiente repetición del bucle tras 66.67 segundos
+  ambientPianoTimer = setTimeout(() => {
+    if (isAmbientPlaying) {
+      // Limpiar osciladores antiguos que ya finalizaron
+      ambientActiveOscs = ambientActiveOscs.filter(o => o.playbackState !== 3);
+      schedulePianoLoop();
+    }
+  }, (loopDurationSeconds - 0.2) * 1000);
+}
+
+function stopAmbientSound() {
+  if (!isAmbientPlaying) return;
+  if (ambientPianoTimer) clearTimeout(ambientPianoTimer);
+
+  if (ambientMasterGain && audioCtx) {
+    try {
+      ambientMasterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      ambientMasterGain.gain.setValueAtTime(ambientMasterGain.gain.value, audioCtx.currentTime);
+      ambientMasterGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.25);
+    } catch (e) {}
+
+    setTimeout(() => {
+      ambientActiveOscs.forEach(osc => {
+        try { osc.stop(); osc.disconnect(); } catch (e) {}
+      });
+      ambientActiveOscs = [];
+      try { ambientMasterGain.disconnect(); } catch (e) {}
+      ambientMasterGain = null;
+      isAmbientPlaying = false;
+      updateAmbientUI();
+    }, 280);
+  } else {
+    isAmbientPlaying = false;
+    updateAmbientUI();
+  }
+}
+
+function toggleAmbientSound() {
+  initAudio();
+  if (isAmbientPlaying) {
+    stopAmbientSound();
+    ambientEnabled = false;
+  } else {
+    startAmbientSound();
+    ambientEnabled = true;
+  }
+  localStorage.setItem("ecoAmbientEnabled", ambientEnabled ? "true" : "false");
+  updateAmbientUI();
+}
+
+function updateAmbientUI() {
+  const btnText = document.getElementById("ambientBtnText");
+  const btn = document.getElementById("ambientBtn");
+  const isActive = isAmbientPlaying || ambientEnabled;
+  if (btnText) {
+    btnText.textContent = isActive ? t("pianoOn") : t("pianoOff");
+  }
+  if (btn) {
+    btn.style.borderColor = isActive ? "var(--c-green)" : "var(--card-border)";
+    btn.style.background = isActive ? "var(--c-green-light)" : "var(--card-bg)";
+    btn.style.color = isActive ? "var(--c-green-dark)" : "var(--text-main)";
+    btn.title = t("pianoTooltip");
+  }
+}
+
+function playSound(type) {
+  if (!soundEnabled) return;
+  try {
+    initAudio();
+    if (!audioCtx) return;
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+
+    if (type === 'click') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.04);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.04);
+      osc.start(now);
+      osc.stop(now + 0.04);
+    } else if (type === 'success') {
+      // Arpegio ascendente
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(freq, now + i * 0.08);
+        g.gain.setValueAtTime(0.15, now + i * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.18);
+        o.start(now + i * 0.08);
+        o.stop(now + i * 0.08 + 0.18);
+      });
+    } else if (type === 'error') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.linearRampToValueAtTime(140, now + 0.15);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    } else if (type === 'fanfare') {
+      [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.type = 'sine';
+        o.frequency.setValueAtTime(freq, now + i * 0.09);
+        g.gain.setValueAtTime(0.18, now + i * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.3);
+        o.start(now + i * 0.09);
+        o.stop(now + i * 0.09 + 0.3);
+      });
+    }
+  } catch (e) {
+    console.warn("Audio playback error:", e);
+  }
+}
+
+/* ==========================================================
+   MOTOR DE CONFETI EN CANVAS (Pure JS Canvas)
+   ========================================================== */
+const canvas = document.getElementById("confettiCanvas");
+const ctx = canvas.getContext("2d");
+let confettiParticles = [];
+let confettiAnimationId = null;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+function triggerConfetti(duration = 2500) {
+  const colors = ["#ff7477", "#ffa477", "#fed034", "#a7d061", "#00d2d7"];
+  confettiParticles = [];
+  
+  for (let i = 0; i < 90; i++) {
+    confettiParticles.push({
+      x: canvas.width / 2 + (Math.random() * 200 - 100),
+      y: canvas.height * 0.45,
+      w: Math.random() * 8 + 6,
+      h: Math.random() * 6 + 4,
+      vx: (Math.random() - 0.5) * 14,
+      vy: Math.random() * -12 - 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rotation: Math.random() * 360,
+      rotSpeed: (Math.random() - 0.5) * 10,
+      gravity: 0.35,
+      opacity: 1
+    });
+  }
+
+  if (confettiAnimationId) cancelAnimationFrame(confettiAnimationId);
+  const startTime = Date.now();
+
+  function renderConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const elapsed = Date.now() - startTime;
+
+    confettiParticles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.gravity;
+      p.rotation += p.rotSpeed;
+      if (elapsed > duration * 0.6) {
+        p.opacity = Math.max(0, 1 - (elapsed - duration * 0.6) / (duration * 0.4));
+      }
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rotation * Math.PI) / 180);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.opacity;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+
+    if (elapsed < duration) {
+      confettiAnimationId = requestAnimationFrame(renderConfetti);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiAnimationId = null;
+    }
+  }
+  renderConfetti();
+}
+
+/* ==========================================================
+   ESTADO Y PERSISTENCIA (LOCALSTORAGE)
+   ========================================================== */
+const DEFAULT_CLASSROOMS = ["6A", "7A", "8A", "9A", "10A", "11A"];
+const DEFAULT_RECORDS = [
+  { id: "1", date: "2026-08-20", time: "09:30", classroom: "6A", game: "Recolección de Botellas PET", points: 45 },
+  { id: "2", date: "2026-08-21", time: "11:15", classroom: "8A", game: "Trivia de Separación Blanca/Verde", points: 60 },
+  { id: "3", date: "2026-08-22", time: "10:00", classroom: "11A", game: "Campaña Cero Residuos", points: 80 },
+  { id: "4", date: "2026-08-23", time: "08:45", classroom: "9A", game: "Limpieza Patio Central", points: 50 }
+];
+const DEFAULT_EVENTS = [
+  { id: "e1", name: "Gran Desafío Caneca Blanca", date: "2026-08-25", time: "10:00", host: "6A" },
+  { id: "e2", name: "Maratón de Compostaje Escolar", date: "2026-08-28", time: "09:00", host: "10A" },
+  { id: "e3", name: "Torneo de Eco-Trivia Interclases", date: "2026-09-02", time: "11:30", host: "8A" }
+];
+
+let lang = localStorage.getItem("ecoLang") || "en";
+let theme = localStorage.getItem("ecoTheme") || "light";
+let classrooms = JSON.parse(localStorage.getItem("ecoClassrooms") || JSON.stringify(DEFAULT_CLASSROOMS));
+let records = JSON.parse(localStorage.getItem("ecoRecords") || JSON.stringify(DEFAULT_RECORDS));
+let events = JSON.parse(localStorage.getItem("ecoEvents") || JSON.stringify(DEFAULT_EVENTS));
+
+// Cantidad límite de jugadores por grupo para ganar el bono del juego (editable en "Gestionar Salones")
+let gamePlayerLimit = Number(localStorage.getItem("ecoGamePlayerLimit")) || 5;
+// Cuántas personas de cada grupo ya han jugado y "reclamado" su participación. Ej: { "6A": 3, "7A": 5 }
+let gameParticipants = JSON.parse(localStorage.getItem("ecoGameParticipants") || "{}");
+// Los primeros 3 grupos (en orden) que alcanzaron el límite y ya ganaron los 15 puntos automáticos
+let gameWinners = JSON.parse(localStorage.getItem("ecoGameWinners") || "[]");
+// Marca si este dispositivo ya completó el Eco-Sorting Challenge (no se permite repetir)
+let gameCompletedOnDevice = localStorage.getItem("ecoGameCompletedDevice") === "true";
+
+/* ==========================================================
+   MENSAJES MOTIVADORES AL COMPLETAR EL JUEGO
+   (manejo de residuos sólidos — Liceo Caucasia)
+   ========================================================== */
+const ECO_MOTIVATIONAL_MESSAGES = {
+  es: [
+    "🌍 En el Liceo Caucasia, cada residuo bien clasificado es un paso hacia un planeta más limpio. ¡Sigue así!",
+    "♻️ Gracias por cuidar el Liceo Caucasia. Separar los residuos hoy construye un mañana más verde para toda la comunidad educativa.",
+    "🌱 Tu compromiso con el manejo de residuos sólidos hace del Liceo Caucasia un ejemplo de responsabilidad ambiental.",
+    "💧 Cada canasta bien elegida en el Liceo Caucasia reduce la contaminación y protege nuestros recursos naturales.",
+    "🌟 El Liceo Caucasia se transforma contigo: clasificar correctamente los residuos es cuidar nuestra casa común.",
+    "🍃 Gracias por ser parte del cambio. En el Liceo Caucasia, la buena gestión de residuos empieza con estudiantes como tú.",
+    "🌎 Un residuo bien clasificado en el Liceo Caucasia es una semilla de conciencia ambiental para el futuro.",
+    "♻️ ¡Excelente labor! Recuerda: separar en la fuente es el primer paso para un Liceo Caucasia más sostenible."
+  ],
+  en: [
+    "🌍 At Liceo Caucasia, every properly sorted item is a step toward a cleaner planet. Keep it up!",
+    "♻️ Thank you for caring for Liceo Caucasia. Sorting waste today builds a greener tomorrow for our whole school community.",
+    "🌱 Your commitment to solid waste management makes Liceo Caucasia a role model for environmental responsibility.",
+    "💧 Every correct bin choice at Liceo Caucasia reduces pollution and protects our natural resources.",
+    "🌟 Liceo Caucasia changes with you: sorting waste correctly means caring for our common home.",
+    "🍃 Thanks for being part of the change. At Liceo Caucasia, good waste management starts with students like you.",
+    "🌎 A well-sorted item at Liceo Caucasia is a seed of environmental awareness for the future.",
+    "♻️ Great job! Remember: sorting at the source is the first step toward a more sustainable Liceo Caucasia."
+  ]
+};
+
+function getRandomMotivationalMessage() {
+  const pool = ECO_MOTIVATIONAL_MESSAGES[lang] || ECO_MOTIVATIONAL_MESSAGES.es;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+let currentCalDate = new Date();
+let toastTimeout = null;
+
+function t(key) {
+  return translations[lang]?.[key] || key;
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toastNotification");
+  const text = document.getElementById("toastText");
+  if (!toast || !text) return;
+  text.textContent = message || t("toastSaved");
+  toast.style.display = "flex";
+  if (toastTimeout) clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => {
+    toast.style.display = "none";
+  }, 2600);
+}
+
+function saveData(notify = false) {
+  try {
+    localStorage.setItem("ecoClassrooms", JSON.stringify(classrooms));
+    localStorage.setItem("ecoRecords", JSON.stringify(records));
+    localStorage.setItem("ecoEvents", JSON.stringify(events));
+    localStorage.setItem("ecoLang", lang);
+    localStorage.setItem("ecoTheme", theme);
+    localStorage.setItem("ecoAmbientEnabled", ambientEnabled ? "true" : "false");
+    localStorage.setItem("ecoSoundEnabled", soundEnabled ? "true" : "false");
+    localStorage.setItem("ecoGamePlayerLimit", String(gamePlayerLimit));
+    localStorage.setItem("ecoGameParticipants", JSON.stringify(gameParticipants));
+    localStorage.setItem("ecoGameWinners", JSON.stringify(gameWinners));
+    if (notify) {
+      showToast(t("toastSaved"));
+    }
+  } catch (err) {
+    console.warn("Storage save error:", err);
+  }
+}
+
+// Exportar copia de seguridad en JSON
+function exportBackupJSON() {
+  const backupData = {
+    version: "2.0",
+    exportedAt: new Date().toISOString(),
+    classrooms,
+    records,
+    events,
+    gamePlayerLimit,
+    gameParticipants,
+    gameWinners,
+    settings: {
+      lang,
+      theme,
+      ambientEnabled,
+      soundEnabled
+    }
+  };
+  const jsonStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupData, null, 2));
+  const link = document.createElement("a");
+  link.setAttribute("href", jsonStr);
+  link.setAttribute("download", `EcoChallenge_Backup_${new Date().toISOString().slice(0,10)}.json`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  playSound('success');
+  showToast(t("toastSaved"));
+}
+
+// Restaurar copia de seguridad desde JSON
+function handleRestoreFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data && Array.isArray(data.classrooms) && Array.isArray(data.records)) {
+        if (confirm(t("restoreConfirm"))) {
+          classrooms = data.classrooms;
+          records = data.records;
+          events = Array.isArray(data.events) ? data.events : [];
+          gamePlayerLimit = Number(data.gamePlayerLimit) || gamePlayerLimit;
+          gameParticipants = data.gameParticipants && typeof data.gameParticipants === "object" ? data.gameParticipants : {};
+          gameWinners = Array.isArray(data.gameWinners) ? data.gameWinners : [];
+          if (data.settings) {
+            if (data.settings.lang) lang = data.settings.lang;
+            if (data.settings.theme) theme = data.settings.theme;
+          }
+          saveData(false);
+          applyTheme();
+          applyLanguage();
+          renderApp();
+          playSound('fanfare');
+          triggerConfetti(2000);
+          showToast(t("toastRestored"));
+        }
+      } else {
+        alert(t("restoreError"));
+      }
+    } catch (err) {
+      alert(t("restoreError"));
+    }
+    event.target.value = "";
+  };
+  reader.readAsText(file);
+}
+
+/* ==========================================================
+   APLICACIÓN DE IDIOMA Y TEMA
+   ========================================================== */
+function applyLanguage() {
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+  document.getElementById("langBtn").textContent = lang === "es" ? "🇨🇴 Español" : "🇺🇸 English";
+  
+  // Actualizar formato de fecha local
+  document.getElementById("currentDateText").textContent = new Date().toLocaleDateString(
+    lang === "es" ? "es-CO" : "en-US",
+    { weekday: "short", day: "numeric", month: "short", year: "numeric" }
+  );
+
+  updateAmbientUI();
+  renderGameAccuracyText();
+  renderApp();
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", theme);
+  document.getElementById("themeBtn").textContent = theme === "dark" ? "🌙" : "🌞";
+}
+
+/* ==========================================================
+   RENDERIZADO GENERAL
+   ========================================================== */
+function renderApp() {
+  updateSelectOptions();
+  renderRankingAndPodium();
+  renderImpactStats();
+  renderCalendar();
+  renderUpcomingList();
+  renderRecordsTable();
+  renderTeamsManageList();
+}
+
+function updateSelectOptions() {
+  const selectors = ["inputScoreClassroom", "inputEventHost", "filterClassroom", "gameAssignClassroom"];
+  selectors.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const currentVal = el.value;
+    el.innerHTML = "";
+
+    if (id === "filterClassroom") {
+      const optAll = document.createElement("option");
+      optAll.value = "ALL";
+      optAll.textContent = t("allClassrooms");
+      el.appendChild(optAll);
+    }
+
+    classrooms.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      el.appendChild(opt);
+    });
+
+    if (currentVal && classrooms.includes(currentVal)) {
+      el.value = currentVal;
+    }
+  });
+}
+
+function calculateTotals() {
+  const totals = Object.fromEntries(classrooms.map(c => [c, 0]));
+  records.forEach(r => {
+    if (totals[r.classroom] !== undefined) {
+      totals[r.classroom] += Number(r.points) || 0;
+    }
+  });
+  return totals;
+}
+
+/* Ranking y Podio */
+function renderRankingAndPodium() {
+  const totals = calculateTotals();
+  const sorted = classrooms
+    .map(c => ({ name: c, points: totals[c] || 0 }))
+    .sort((a, b) => b.points - a.points);
+
+  const totalPoints = Object.values(totals).reduce((a, b) => a + b, 0);
+  const maxScore = Math.max(1, ...Object.values(totals));
+
+  document.getElementById("totalPointsStat").textContent = totalPoints.toLocaleString();
+  document.getElementById("leadingTeamStat").textContent = sorted[0]?.points > 0 ? sorted[0].name : "—";
+  document.getElementById("teamsCountBadge").textContent = `${classrooms.length} ${lang === "es" ? "Equipos" : "Teams"}`;
+
+  // Render Podio (Top 3)
+  const podiumEl = document.getElementById("podiumContainer");
+  if (sorted.length >= 3) {
+    const first = sorted[0];
+    const second = sorted[1];
+    const third = sorted[2];
+
+    podiumEl.innerHTML = `
+      <div class="podium-card">
+        <div class="podium-badge podium-2">🥈</div>
+        <div class="podium-team">${second.name}</div>
+        <div class="podium-score">${second.points} pts</div>
+        <span class="badge badge-cyan">2º Lugar</span>
+      </div>
+      <div class="podium-card podium-first">
+        <div class="podium-badge podium-1">🥇</div>
+        <div class="podium-team">${first.name}</div>
+        <div class="podium-score">${first.points} pts</div>
+        <span class="badge badge-yellow">👑 Líder</span>
+      </div>
+      <div class="podium-card">
+        <div class="podium-badge podium-3">🥉</div>
+        <div class="podium-team">${third.name}</div>
+        <div class="podium-score">${third.points} pts</div>
+        <span class="badge badge-peach">3º Lugar</span>
+      </div>
+    `;
+  } else {
+    podiumEl.innerHTML = "";
+  }
+
+  // Render Grid de Salones
+  const gridEl = document.getElementById("rankingGrid");
+  gridEl.innerHTML = sorted.map((team, idx) => {
+    const pct = Math.min(100, Math.round((team.points / maxScore) * 100));
+    
+    // Badges dinámicas
+    const badges = [];
+    if (team.points > 0) badges.push(`<span class="mini-badge">🌱 ${t("badgeStarter")}</span>`);
+    if (team.points >= 100) badges.push(`<span class="mini-badge">⚡ ${t("badge100")}</span>`);
+    if (team.points >= 250) badges.push(`<span class="mini-badge">👑 ${t("badge250")}</span>`);
+    if (idx < 3 && team.points > 0) badges.push(`<span class="mini-badge">🏆 ${t("badgePodium")}</span>`);
+
+    return `
+      <div class="card score-card">
+        <div>
+          <div class="score-card-header">
+            <span class="score-team-name">${team.name}</span>
+            <span class="score-rank">#${idx + 1}</span>
+          </div>
+          <div class="score-val">${team.points} <span style="font-size: 1rem; font-weight: 700; color: var(--text-muted);">pts</span></div>
+          
+          <div class="progress-bar-bg" style="margin: 10px 0;">
+            <div class="progress-bar-fill" style="width: ${pct}%"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="badges-list">${badges.join("")}</div>
+          <button class="btn btn-sm btn-outline" style="width: 100%; margin-top: 10px;" onclick="quickAddScore('${team.name}')">
+            ➕ ${t("addScore")}
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* Estadísticas de Impacto */
+function renderImpactStats() {
+  const totals = calculateTotals();
+  const totalPoints = Object.values(totals).reduce((a, b) => a + b, 0);
+
+  // Estimaciones basadas en puntos
+  const plasticKg = (totalPoints * 0.18).toFixed(1);
+  const waterL = Math.round(totalPoints * 4.5);
+  const treesEq = (totalPoints * 0.025).toFixed(1);
+  const energyKwh = (totalPoints * 0.35).toFixed(1);
+
+  document.getElementById("statPlastic").textContent = `${plasticKg} kg`;
+  document.getElementById("statWater").textContent = `${waterL} L`;
+  document.getElementById("statTrees").textContent = treesEq;
+  document.getElementById("statEnergy").textContent = `${energyKwh} kWh`;
+}
+
+/* Calendario */
+function renderCalendar() {
+  const y = currentCalDate.getFullYear();
+  const m = currentCalDate.getMonth();
+
+  const monthNamesEs = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+  const monthNamesEn = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  
+  document.getElementById("calendarMonthTitle").textContent = `${lang === "es" ? monthNamesEs[m] : monthNamesEn[m]} ${y}`;
+
+  const firstDayIndex = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const today = new Date();
+
+  const dayHeaders = lang === "es" 
+    ? ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"]
+    : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+  let html = dayHeaders.map(d => `<div class="cal-day-name">${d}</div>`).join("");
+
+  for (let i = 0; i < firstDayIndex; i++) {
+    html += `<div></div>`;
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateKey = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const dayEvents = events.filter(e => e.date === dateKey);
+    const isToday = today.getFullYear() === y && today.getMonth() === m && today.getDate() === d;
+
+    const eventPills = dayEvents.map(e => `
+      <div class="cal-event-pill" title="${e.time} - ${e.name} (${e.host || ''})">
+        ${e.name}
+      </div>
+    `).join("");
+
+    html += `
+      <div class="cal-day ${isToday ? 'today' : ''} ${dayEvents.length ? 'has-events' : ''}" onclick="onCalendarDayClick('${dateKey}')">
+        <span class="cal-day-num">${d}</span>
+        <div class="cal-events-wrap">${eventPills}</div>
+      </div>
+    `;
+  }
+
+  document.getElementById("calendarGrid").innerHTML = html;
+}
+
+function renderUpcomingList() {
+  const now = new Date();
+  const upcoming = events
+    .filter(e => new Date(e.date + "T" + e.time) >= now)
+    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
+    .slice(0, 5);
+
+  const container = document.getElementById("upcomingList");
+  if (!upcoming.length) {
+    container.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem; text-align:center; padding:16px;">${t("noUpcoming")}</p>`;
+    return;
+  }
+
+  container.innerHTML = upcoming.map(e => `
+    <div class="upcoming-item">
+      <div>
+        <div class="upcoming-date">📅 ${e.date} · ⏰ ${e.time}</div>
+        <div style="font-weight: 800; font-size: 0.95rem; margin-top: 2px;">${e.name}</div>
+        <div style="font-size: 0.78rem; color: var(--text-muted);">🏫 Salón: ${e.host || 'General'}</div>
+      </div>
+      <button class="btn btn-sm btn-outline btn-icon" onclick="deleteEvent('${e.id}')" title="Eliminar">&times;</button>
+    </div>
+  `).join("");
+}
+
+/* Tabla de Historial y Búsqueda */
+// Asigna un color de la paleta a cada salón de forma consistente (mismo salón = mismo color siempre)
+const RECORD_PALETTE = ["coral", "peach", "yellow", "green", "cyan"];
+function paletteKeyForClassroom(name) {
+  const idx = classrooms.indexOf(name);
+  const safeIdx = idx >= 0 ? idx : Math.abs([...name].reduce((a, c) => a + c.charCodeAt(0), 0));
+  return RECORD_PALETTE[safeIdx % RECORD_PALETTE.length];
+}
+
+function renderRecordsTable() {
+  const searchTerm = (document.getElementById("recordSearch")?.value || "").toLowerCase().trim();
+  const filterTeam = document.getElementById("filterClassroom")?.value || "ALL";
+
+  let filtered = records.slice().reverse();
+
+  if (filterTeam !== "ALL") {
+    filtered = filtered.filter(r => r.classroom === filterTeam);
+  }
+  if (searchTerm) {
+    filtered = filtered.filter(r => 
+      r.game.toLowerCase().includes(searchTerm) || 
+      r.classroom.toLowerCase().includes(searchTerm)
+    );
+  }
+
+  const tbody = document.getElementById("recordsTableBody");
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="6" class="table-empty">${t("noRecords")}</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(r => {
+    const key = paletteKeyForClassroom(r.classroom);
+    return `
+    <tr style="border-left: 4px solid var(--c-${key});">
+      <td>${r.date}</td>
+      <td>${r.time}</td>
+      <td><span class="badge badge-${key === "green" ? "primary" : key}">${r.classroom}</span></td>
+      <td>${r.game}</td>
+      <td><span class="pts-pill pts-${key}">+${r.points} pts</span></td>
+      <td style="text-align: right;">
+        <button class="btn btn-sm btn-danger btn-icon" onclick="deleteRecord('${r.id}')" title="Eliminar">&times;</button>
+      </td>
+    </tr>
+  `;
+  }).join("");
+}
+
+/* Lista de Gestión de Salones */
+function renderTeamsManageList() {
+  const container = document.getElementById("teamsManageList");
+  container.innerHTML = classrooms.map(c => `
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--bg-body); border-radius: var(--radius-sm); border: 1px solid var(--card-border);">
+      <span style="font-weight: 700;">${c}</span>
+      <button class="btn btn-sm btn-danger btn-icon" onclick="deleteClassroom('${c}')" ${classrooms.length <= 2 ? 'disabled' : ''}>&times;</button>
+    </div>
+  `).join("");
+
+  renderGameProgressList();
+  const limitInput = document.getElementById("gamePlayerLimitInput");
+  if (limitInput && document.activeElement !== limitInput) limitInput.value = gamePlayerLimit;
+}
+
+/* Progreso de participación por grupo en el minijuego (Eco-Sorting Challenge) */
+function renderGameProgressList() {
+  const container = document.getElementById("gameProgressList");
+  if (!container) return;
+  container.innerHTML = classrooms.map(c => {
+    const current = gameParticipants[c] || 0;
+    const isWinner = gameWinners.includes(c);
+    const pct = Math.min(100, Math.round((current / gamePlayerLimit) * 100));
+    return `
+      <div style="padding: 8px 12px; background: var(--bg-body); border-radius: var(--radius-sm); border: 1px solid var(--card-border);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+          <span style="font-weight: 700;">${isWinner ? "🏆 " : ""}${c}</span>
+          <span style="font-size: 0.85rem; color: var(--text-muted);">${current}/${gamePlayerLimit}</span>
+        </div>
+        <div style="height: 6px; background: var(--card-border); border-radius: var(--radius-full); overflow: hidden;">
+          <div style="height: 100%; width: ${pct}%; background: ${isWinner ? 'var(--c-yellow)' : 'var(--c-cyan)'};"></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* ==========================================================
+   MODALES Y ACCIONES DE USUARIO
+   ========================================================== */
+function openModal(id) {
+  playSound('click');
+  document.getElementById(id).classList.add("active");
+}
+function closeModal(id) {
+  playSound('click');
+  document.getElementById(id).classList.remove("active");
+}
+
+function quickAddScore(teamName) {
+  document.getElementById("inputScoreClassroom").value = teamName;
+  openModal("scoreModal");
+}
+
+function onCalendarDayClick(dateStr) {
+  document.getElementById("inputEventDate").value = dateStr;
+  openModal("eventModal");
+}
+
+function deleteRecord(id) {
+  if (confirm(t("confirmDeleteRecord"))) {
+    records = records.filter(r => r.id !== id);
+    saveData(true);
+    playSound('click');
+    renderApp();
+  }
+}
+
+function deleteEvent(id) {
+  events = events.filter(e => e.id !== id);
+  saveData(true);
+  playSound('click');
+  renderApp();
+}
+
+function deleteClassroom(name) {
+  if (classrooms.length <= 2) return;
+  if (confirm(t("confirmDeleteTeam"))) {
+    classrooms = classrooms.filter(c => c !== name);
+    delete gameParticipants[name];
+    gameWinners = gameWinners.filter(c => c !== name);
+    saveData(true);
+    playSound('click');
+    renderApp();
+  }
+}
+
+/* ==========================================================
+   MINIJUEGO: ECO-SORTING ARCADE
+   ========================================================== */
+const TRASH_ITEMS = [
+  // Blancas (Aprovechables: Plástico, Vidrio, Metal, Papel, Cartón)
+  { emoji: "🧴", name: "Botella de Plástico", bin: "white" },
+  { emoji: "📄", name: "Caja de Cartón", bin: "white" },
+  { emoji: "🥫", name: "Lata de Aluminio", bin: "white" },
+  { emoji: "🍾", name: "Botella de Vidrio", bin: "white" },
+  { emoji: "📦", name: "Periódico Limpio", bin: "white" },
+
+  // Verdes (Orgánicos: Restos de comida, cáscaras, hojas)
+  { emoji: "🍎", name: "Corazón de Manzana", bin: "green" },
+  { emoji: "🍌", name: "Cáscara de Plátano", bin: "green" },
+  { emoji: "🍂", name: "Hojas y Ramas del Jardín", bin: "green" },
+  { emoji: "🥑", name: "Cáscara de Aguacate", bin: "green" },
+
+  // Negras (No aprovechables: Papel higiénico, servilletas usadas, envolturas)
+  { emoji: "🍟", name: "Paquete de Papitas / Snack", bin: "black" },
+  { emoji: "🧻", name: "Servilleta Grasosa", bin: "black" },
+  { emoji: "☕", name: "Vaso de Café Encerado", bin: "black" },
+  { emoji: "🥡", name: "Icopor / Poliestireno Sucio", bin: "black" }
+];
+
+let gameState = {
+  active: false,
+  score: 0,
+  combo: 1,
+  timeLeft: 30,
+  timerInterval: null,
+  currentItem: null
+};
+
+function openGameModal() {
+  playSound('click');
+  document.getElementById("gamePlayScreen").style.display = "none";
+  document.getElementById("gameOverScreen").style.display = "none";
+
+  if (gameCompletedOnDevice) {
+    // Este dispositivo ya completó el reto: no se permite jugar de nuevo
+    document.getElementById("gameStartScreen").style.display = "none";
+    document.getElementById("gameLockedScreen").style.display = "block";
+    const lockedMsgEl = document.getElementById("gameLockedMotivationalMsg");
+    if (lockedMsgEl) lockedMsgEl.textContent = getRandomMotivationalMessage();
+  } else {
+    document.getElementById("gameLockedScreen").style.display = "none";
+    document.getElementById("gameStartScreen").style.display = "block";
+  }
+
+  document.getElementById("gameModal").classList.add("active");
+}
+
+function closeGameModal() {
+  playSound('click');
+  if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+  gameState.active = false;
+  document.getElementById("gameModal").classList.remove("active");
+}
+
+function startGame() {
+  if (gameCompletedOnDevice) {
+    openGameModal();
+    return;
+  }
+  initAudio();
+  playSound('click');
+  gameState = {
+    active: true,
+    score: 0,
+    combo: 1,
+    timeLeft: 30,
+    timerInterval: null,
+    currentItem: null
+  };
+
+  document.getElementById("gameStartScreen").style.display = "none";
+  document.getElementById("gameOverScreen").style.display = "none";
+  document.getElementById("gamePlayScreen").style.display = "block";
+
+  updateGameUI();
+  nextTrashItem();
+
+  gameState.timerInterval = setInterval(() => {
+    gameState.timeLeft--;
+    document.getElementById("gameTimer").textContent = `${gameState.timeLeft}s`;
+
+    if (gameState.timeLeft <= 0) {
+      endGame();
+    }
+  }, 1000);
+}
+
+function nextTrashItem() {
+  const item = TRASH_ITEMS[Math.floor(Math.random() * TRASH_ITEMS.length)];
+  gameState.currentItem = item;
+  document.getElementById("gameTrashEmoji").textContent = item.emoji;
+  document.getElementById("gameTrashName").textContent = item.name;
+}
+
+function handleBinChoice(binColor) {
+  if (!gameState.active || !gameState.currentItem) return;
+
+  if (gameState.currentItem.bin === binColor) {
+    // Acierto
+    playSound('success');
+    gameState.score += 10 * gameState.combo;
+    gameState.combo = Math.min(5, gameState.combo + 1);
+  } else {
+    // Error
+    playSound('error');
+    gameState.combo = 1;
+  }
+
+  updateGameUI();
+  nextTrashItem();
+}
+
+function updateGameUI() {
+  document.getElementById("gameScore").textContent = gameState.score;
+  document.getElementById("gameCombo").textContent = `x${gameState.combo}`;
+  document.getElementById("gameTimer").textContent = `${gameState.timeLeft}s`;
+}
+
+function endGame() {
+  clearInterval(gameState.timerInterval);
+  gameState.active = false;
+  playSound('fanfare');
+  triggerConfetti(3000);
+
+  document.getElementById("gamePlayScreen").style.display = "none";
+  document.getElementById("gameOverScreen").style.display = "block";
+  renderGameAccuracyText();
+  updateGameGroupProgressText();
+
+  // Mensaje motivador sobre el buen manejo de residuos sólidos (Liceo Caucasia)
+  const msgEl = document.getElementById("gameMotivationalMsg");
+  if (msgEl) msgEl.textContent = getRandomMotivationalMessage();
+
+  // Marcar este dispositivo como "ya completó el reto" y evitar que se juegue de nuevo
+  if (!gameCompletedOnDevice) {
+    gameCompletedOnDevice = true;
+    localStorage.setItem("ecoGameCompletedDevice", "true");
+  }
+  const playAgainBtn = document.getElementById("playAgainBtn");
+  if (playAgainBtn) playAgainBtn.style.display = "none";
+}
+
+// Arma el texto "Precisión de esta ronda: X pts (no se guardan)" en el idioma activo
+function renderGameAccuracyText() {
+  const el = document.getElementById("gameAccuracyTextEl");
+  if (!el) return;
+  el.innerHTML = `${t("gameAccuracyPrefix")} <strong id="finalScoreDisplay" style="color:#00c3c8; font-size:1.4rem;">${gameState.score}</strong> ${t("gameAccuracySuffix")}`;
+}
+
+// Muestra "6A: 3/5 jugadores" bajo el selector de grupo en la pantalla final del juego
+function updateGameGroupProgressText() {
+  const el = document.getElementById("gameGroupProgressText");
+  const select = document.getElementById("gameAssignClassroom");
+  if (!el || !select || !select.value) { if (el) el.textContent = ""; return; }
+  const c = select.value;
+  const current = gameParticipants[c] || 0;
+  if (gameWinners.includes(c)) {
+    el.textContent = `🏆 ${c}: ${t("groupAlreadyWon")}`;
+  } else {
+    el.textContent = `${c}: ${current}/${gamePlayerLimit} ${t("playersWord")}`;
+  }
+}
+
+function registerGameParticipation() {
+  const targetClassroom = document.getElementById("gameAssignClassroom").value;
+  if (!targetClassroom) {
+    closeGameModal();
+    return;
+  }
+
+  // Sumar un jugador más a la cuenta de ese grupo
+  gameParticipants[targetClassroom] = (gameParticipants[targetClassroom] || 0) + 1;
+
+  // ¿Este grupo acaba de alcanzar el límite Y todavía hay cupo entre los primeros 3 ganadores
+  // Y este grupo no había ganado ya antes?
+  const justReachedLimit = gameParticipants[targetClassroom] === gamePlayerLimit;
+  const alreadyWon = gameWinners.includes(targetClassroom);
+  let wonBonusNow = false;
+
+  if (justReachedLimit && !alreadyWon && gameWinners.length < 3) {
+    gameWinners.push(targetClassroom);
+    wonBonusNow = true;
+
+    const now = new Date();
+    records.push({
+      id: Date.now().toString(),
+      date: now.toISOString().slice(0, 10),
+      time: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      classroom: targetClassroom,
+      game: "Eco-Sorting Challenge (Meta de grupo)",
+      points: 15
+    });
+  }
+
+  saveData(true);
+
+  if (wonBonusNow) {
+    playSound('fanfare');
+    triggerConfetti(3000);
+    showToast(`🏆 ${targetClassroom} ${t("groupWonBonus")}`);
+  } else {
+    playSound('success');
+    showToast(`${targetClassroom}: ${gameParticipants[targetClassroom]}/${gamePlayerLimit} ${t("playersWord")}`);
+  }
+
+  closeGameModal();
+  renderApp();
+}
+
+// Atajos de teclado para el minijuego
+window.addEventListener("keydown", (e) => {
+  if (!gameState.active) return;
+  const key = e.key.toLowerCase();
+  if (key === "1" || key === "a") handleBinChoice("white");
+  if (key === "2" || key === "s") handleBinChoice("green");
+  if (key === "3" || key === "d") handleBinChoice("black");
+});
+
+/* ==========================================================
+   EXPORTAR CSV E IMPRESIÓN
+   ========================================================== */
+function exportCSV() {
+  if (!records.length) {
+    alert(t("noRecords"));
+    return;
+  }
+  let csv = "Fecha,Hora,Salón,Juego/Actividad,Puntos\n";
+  records.forEach(r => {
+    csv += `"${r.date}","${r.time}","${r.classroom}","${r.game.replace(/"/g, '""')}",${r.points}\n`;
+  });
+
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.setAttribute("href", url);
+  link.setAttribute("download", `EcoChallenge_Report_${new Date().toISOString().slice(0,10)}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  playSound('click');
+}
+
+/* ==========================================================
+   INICIALIZADORES Y EVENT LISTENERS
+   ========================================================== */
+document.addEventListener("DOMContentLoaded", () => {
+  // Theme Toggle
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    theme = theme === "light" ? "dark" : "light";
+    applyTheme();
+    saveData();
+    playSound('click');
+  });
+
+  // Ambient Sound Toggle
+  document.getElementById("ambientBtn").addEventListener("click", () => {
+    toggleAmbientSound();
+    playSound('click');
+  });
+
+  // Sound Toggle
+  document.getElementById("soundBtn").addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    document.getElementById("soundBtn").textContent = soundEnabled ? "🔊" : "🔇";
+    if (soundEnabled) playSound('click');
+  });
+
+  // Iniciar sonido ambiente por defecto de inmediato o al primer gesto del usuario
+  if (ambientEnabled) {
+    try {
+      startAmbientSound();
+    } catch (e) {}
+  }
+  function tryAutoStartAmbient() {
+    if (ambientEnabled && !isAmbientPlaying) {
+      startAmbientSound();
+    }
+  }
+  window.addEventListener("click", tryAutoStartAmbient);
+  window.addEventListener("keydown", tryAutoStartAmbient);
+  window.addEventListener("touchstart", tryAutoStartAmbient);
+  window.addEventListener("pointerdown", tryAutoStartAmbient);
+
+  // Lang Toggle
+  document.getElementById("langBtn").addEventListener("click", () => {
+    lang = lang === "es" ? "en" : "es";
+    applyLanguage();
+    saveData();
+    playSound('click');
+  });
+
+  // Botones Principales
+  document.getElementById("openGameBtn").addEventListener("click", openGameModal);
+  document.getElementById("newScoreBtn").addEventListener("click", () => openModal("scoreModal"));
+  document.getElementById("manageClassroomsBtn").addEventListener("click", () => {
+    renderGameProgressList();
+    const limitInput = document.getElementById("gamePlayerLimitInput");
+    if (limitInput) limitInput.value = gamePlayerLimit;
+    openModal("classroomsModal");
+  });
+
+  // Guardar el límite de jugadores por grupo
+  document.getElementById("saveGamePlayerLimitBtn").addEventListener("click", () => {
+    const input = document.getElementById("gamePlayerLimitInput");
+    const value = Number(input.value);
+    if (!value || value < 1) {
+      alert(t("invalidLimit"));
+      return;
+    }
+    gamePlayerLimit = Math.floor(value);
+    saveData(true);
+    playSound('click');
+    renderGameProgressList();
+  });
+
+  // Actualizar el texto de progreso al cambiar de grupo en la pantalla final del juego
+  document.getElementById("gameAssignClassroom").addEventListener("change", updateGameGroupProgressText);
+  document.getElementById("addEventBtn").addEventListener("click", () => {
+    document.getElementById("inputEventDate").value = new Date().toISOString().slice(0, 10);
+    openModal("eventModal");
+  });
+
+  // Navegación Calendario
+  document.getElementById("prevMonthBtn").addEventListener("click", () => {
+    currentCalDate.setMonth(currentCalDate.getMonth() - 1);
+    renderCalendar();
+    playSound('click');
+  });
+  document.getElementById("nextMonthBtn").addEventListener("click", () => {
+    currentCalDate.setMonth(currentCalDate.getMonth() + 1);
+    renderCalendar();
+    playSound('click');
+  });
+
+  // Formulario de Puntos
+  document.getElementById("scoreForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const classroom = document.getElementById("inputScoreClassroom").value;
+    const game = document.getElementById("inputScoreGame").value.trim() || "Actividad Ecológica";
+    const points = Number(document.getElementById("inputScorePoints").value) || 10;
+    const now = new Date();
+
+    records.push({
+      id: Date.now().toString(),
+      date: now.toISOString().slice(0, 10),
+      time: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      classroom,
+      game,
+      points
+    });
+
+    saveData(true);
+    closeModal("scoreModal");
+    playSound('fanfare');
+    triggerConfetti(2200);
+    renderApp();
+    document.getElementById("scoreForm").reset();
+  });
+
+  // Formulario de Evento
+  document.getElementById("eventForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("inputEventName").value.trim();
+    const date = document.getElementById("inputEventDate").value;
+    const time = document.getElementById("inputEventTime").value;
+    const host = document.getElementById("inputEventHost").value;
+
+    events.push({
+      id: "e_" + Date.now().toString(),
+      name,
+      date,
+      time,
+      host
+    });
+
+    saveData(true);
+    closeModal("eventModal");
+    playSound('success');
+    renderApp();
+    document.getElementById("eventForm").reset();
+  });
+
+  // Agregar Salón
+  document.getElementById("addNewTeamBtn").addEventListener("click", () => {
+    const input = document.getElementById("newTeamInput");
+    const name = input.value.trim();
+    if (!name) return;
+    if (classrooms.includes(name)) {
+      alert("Este salón ya existe.");
+      return;
+    }
+    classrooms.push(name);
+    input.value = "";
+    saveData(true);
+    playSound('success');
+    renderApp();
+  });
+
+  // Búsqueda y Filtros
+  document.getElementById("recordSearch").addEventListener("input", renderRecordsTable);
+  document.getElementById("filterClassroom").addEventListener("change", renderRecordsTable);
+
+  // Exportar, Copia de Seguridad e Imprimir
+  document.getElementById("exportCsvBtn").addEventListener("click", exportCSV);
+  document.getElementById("backupJsonBtn").addEventListener("click", () => {
+    playSound('click');
+    exportBackupJSON();
+  });
+  document.getElementById("restoreJsonBtn").addEventListener("click", () => {
+    playSound('click');
+    document.getElementById("restoreFileInput").click();
+  });
+  document.getElementById("restoreFileInput").addEventListener("change", handleRestoreFile);
+  document.getElementById("printReportBtn").addEventListener("click", () => {
+    playSound('click');
+    window.print();
+  });
+
+  // Reset de Datos
+  document.getElementById("resetDataBtn").addEventListener("click", () => {
+    if (confirm(t("confirmReset"))) {
+      classrooms = [...DEFAULT_CLASSROOMS];
+      records = [...DEFAULT_RECORDS];
+      events = [...DEFAULT_EVENTS];
+      gameParticipants = {};
+      gameWinners = [];
+      gameCompletedOnDevice = false;
+      localStorage.removeItem("ecoGameCompletedDevice");
+      saveData();
+      playSound('click');
+      renderApp();
+    }
+  });
+
+  // Inicializar
+  applyTheme();
+  applyLanguage();
+});
+</script>
+</body>
+</html>
